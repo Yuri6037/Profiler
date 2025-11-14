@@ -25,6 +25,7 @@ import SwiftUI
 
 // TODO: Implement export to CSV
 // TODO: Implement dataset duration
+// TODO: Implement timeline
 
 @main
 struct ProfilerApp: App {

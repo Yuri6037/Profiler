@@ -44,7 +44,7 @@ public struct AppError {
     }
 
     public init(fromError error: Error) {
-        description = error.localizedDescription
+        description = String(describing: error)
         reason = nil
         suggestion = nil
         help = nil
