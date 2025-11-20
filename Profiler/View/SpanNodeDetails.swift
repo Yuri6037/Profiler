@@ -27,8 +27,8 @@ import SwiftUI
 let MAX_UI_ROWS = 20000
 
 struct SpanNodeDetails: View {
-    @ObservedObject var node: Node
-    @Binding var datasets: Set<ProfilerDataset>
+    @ObservedObject var section: ProfilerSection1
+    @Binding var datasets: Set<ProfilerDataset1>
     @EnvironmentObject var errorHandler: ErrorHandler
     @EnvironmentObject var filters: NodeFilters
     @Environment(\.managedObjectContext) var viewContext;
@@ -39,15 +39,15 @@ struct SpanNodeDetails: View {
     @State private var events: [DisplaySpanEvent]?
     @State private var showMoreSheet = false
 
-    private func loadRecords(node: Node) {
+    private func loadRecords(section: ProfilerSection1) {
         records = nil
-        dbFunc(node: node, fetch: { node, datasets, ctx in
-            let records: NSFetchRequest<ProfilerRecord> = ProfilerRecord.fetchRequest()
+        dbFunc(section: section, fetch: { section, datasets, ctx in
+            let records: NSFetchRequest<ProfilerRecord1> = ProfilerRecord1.fetchRequest()
             records.sortDescriptors = filters.getSortDescriptors()
-            records.predicate = filters.getPredicate(node: node, datasets: datasets)
+            records.predicate = filters.getPredicate(section: section, datasets: datasets)
             let size = try ctx.count(for: records)
             records.fetchLimit = MAX_UI_ROWS
-            records.predicate = filters.getPredicate(size: size, maxSize: MAX_UI_ROWS, node: node, datasets: datasets)
+            records.predicate = filters.getPredicate(size: size, maxSize: MAX_UI_ROWS, section: section, datasets: datasets)
             return records
         }, handle: { records in
             let records = records.map { DisplayProfilerRecord(fromModel: $0) }
@@ -57,7 +57,7 @@ struct SpanNodeDetails: View {
         })
     }
 
-    private func loadEvents(node: Node) {
+    /*private func loadEvents(node: ProfilerNode1) {
         events = nil
         dbFunc(node: node, fetch: { node, _, _ in
             let events: NSFetchRequest<Event> = Event.fetchRequest()
@@ -71,26 +71,26 @@ struct SpanNodeDetails: View {
                 self.events = events
             }
         })
-    }
+    }*/
 
-    private func loadPoints(node: Node) {
+    private func loadPoints(section: ProfilerSection1) {
         if Defaults.bool(forKey: "general.useMeanInGraph") ?? true {
-            loadPointsMean(node: node)
+            loadPointsMean(section: section)
         } else {
-            loadPointsLowPass(node: node)
+            loadPointsLowPass(section: section)
         }
     }
 
-    private func loadPointsLowPass(node: Node) {
+    private func loadPointsLowPass(section: ProfilerSection1) {
         points = nil
-        dbFunc(node: node, fetch: { node, datasets, ctx in
+        dbFunc(section: section, fetch: { section, datasets, ctx in
             let filters = NodeFilters()
-            let records: NSFetchRequest<ProfilerRecord> = ProfilerRecord.fetchRequest()
+            let records: NSFetchRequest<ProfilerRecord1> = ProfilerRecord1.fetchRequest()
             records.sortDescriptors = filters.getSortDescriptors()
-            records.predicate = filters.getPredicate(node: node, datasets: datasets)
+            records.predicate = filters.getPredicate(section: section, datasets: datasets)
             let size = try ctx.count(for: records)
             records.fetchLimit = 1500
-            records.predicate = filters.getPredicate(size: size, maxSize: 1500, node: node, datasets: datasets)
+            records.predicate = filters.getPredicate(size: size, maxSize: 1500, section: section, datasets: datasets)
             return records
         }, handle: { records in
             _ = records.map { DisplayProfilerRecord(fromModel: $0) }
@@ -101,13 +101,13 @@ struct SpanNodeDetails: View {
         })
     }
 
-    private func loadPointsMean(node: Node) {
+    private func loadPointsMean(section: ProfilerSection1) {
         points = nil
-        dbFunc(node: node, fetch: { node, datasets, ctx in
+        dbFunc(section: section, fetch: { section, datasets, ctx in
             let filters = NodeFilters()
-            let records: NSFetchRequest<ProfilerRecord> = ProfilerRecord.fetchRequest()
+            let records: NSFetchRequest<ProfilerRecord1> = ProfilerRecord1.fetchRequest()
             records.sortDescriptors = filters.getSortDescriptors()
-            records.predicate = filters.getPredicate(node: node, datasets: datasets)
+            records.predicate = filters.getPredicate(section: section, datasets: datasets)
             return records
         }, handle: { records in
             if records.count <= 1500 {
@@ -140,8 +140,8 @@ struct SpanNodeDetails: View {
         })
     }
 
-    private func dbFunc<T>(node: Node, fetch: @escaping (NSManagedObject, [NSManagedObject], NSManagedObjectContext) throws -> NSFetchRequest<T>, handle: @escaping ([T]) -> Void) {
-        let nodeId = node.objectID
+    private func dbFunc<T>(section: ProfilerSection1, fetch: @escaping (NSManagedObject, [NSManagedObject], NSManagedObjectContext) throws -> NSFetchRequest<T>, handle: @escaping ([T]) -> Void) {
+        let nodeId = section.objectID
         let datasetIds = datasets.map { v in v.objectID }
         container.performBackgroundTask { ctx in
             let datasets = datasetIds.map { v in ctx.object(with: v) }
@@ -158,10 +158,10 @@ struct SpanNodeDetails: View {
         }
     }
 
-    private func loadData(node: Node) {
-        loadRecords(node: node)
-        loadEvents(node: node)
-        loadPoints(node: node)
+    private func loadData(section: ProfilerSection1) {
+        loadRecords(section: section)
+        //loadEvents(section: section)
+        loadPoints(section: section)
     }
 
     var body: some View {
@@ -195,20 +195,20 @@ struct SpanNodeDetails: View {
                     ProgressView()
                 }
             }
-            .onAppear { loadData(node: node) }
-            .onChange(of: node) { loadData(node: $0) }
+            .onAppear { loadData(section: section) }
+            .onChange(of: section) { loadData(section: $0) }
             .onChange(of: datasets) { _ in
-                loadRecords(node: node)
-                loadPoints(node: node)
+                loadRecords(section: section)
+                loadPoints(section: section)
             }
-            .onChange(of: filters.distribution) { _ in loadRecords(node: node) }
-            .onChange(of: filters.order) { _ in loadRecords(node: node) }
-            .onChange(of: filters.text) { filters.updateTextFilter($0) { loadRecords(node: node) } }
+            .onChange(of: filters.distribution) { _ in loadRecords(section: section) }
+            .onChange(of: filters.order) { _ in loadRecords(section: section) }
+            .onChange(of: filters.text) { filters.updateTextFilter($0) { loadRecords(section: section) } }
             .sheet(isPresented: $showMoreSheet, onDismiss: { showMoreSheet = false }) {
                 VStack {
                     VStack {
                         if sizeClass == .compact {
-                            SpanNodeInfo(node: node)
+                            SpanNodeInfo(section: section)
                             Divider()
                         }
                         if let events {
@@ -231,7 +231,7 @@ struct SpanNodeDetails: View {
 
 struct SpanNodeDetails_Previews: PreviewProvider {
     static var previews: some View {
-        SpanNodeDetails(node: Store.preview.newSample(), datasets: .constant([]))
+        SpanNodeDetails(section: Store.preview.newSample(), datasets: .constant([]))
             .environment(\.persistentContainer, Store.preview.container)
             .environment(\.managedObjectContext, Store.preview.container.viewContext)
             .environmentObject(ErrorHandler())

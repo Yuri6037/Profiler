@@ -39,7 +39,7 @@ class NetworkAdaptor: ObservableObject, MsgHandler {
 
     // ClientConfig sheet
     @Published var showConnectSheet = false
-    @Published var config: MessageServerConfig?
+    @Published var config: MsgServerConfig?
 
     // Recording status
     @Published var isRecording = false
@@ -69,7 +69,7 @@ class NetworkAdaptor: ObservableObject, MsgHandler {
         connection?.close()
     }
 
-    func send(config: MessageClientConfig) {
+    func send(config: MsgClientConfig) {
         showConnectSheet = false
         rowsToRecord = config.record.maxRows
         isRecording = config.record.enable
@@ -81,7 +81,7 @@ class NetworkAdaptor: ObservableObject, MsgHandler {
         connection?.send(config: config)
     }
 
-    func send(record: MessageClientRecord) {
+    func send(record: MsgClientRecord) {
         isRecording = record.enable
         rowsToRecord = record.maxRows
         if isRecording {
@@ -92,11 +92,11 @@ class NetworkAdaptor: ObservableObject, MsgHandler {
         connection?.send(record: record)
     }
 
-    func execDb(_ fn: @escaping (NSManagedObjectContext, Project?) throws -> Void) {
+    func execDb(_ fn: @escaping (NSManagedObjectContext, Project1?) throws -> Void) {
         queue.async(group: group) {
-            let p: Project?
+            let p: Project1?
             if let projectId = self.projectId {
-                p = self.context.object(with: projectId) as? Project
+                p = self.context.object(with: projectId) as? Project1
             } else {
                 p = nil
             }
@@ -110,9 +110,9 @@ class NetworkAdaptor: ObservableObject, MsgHandler {
         }
     }
 
-    func execDb(node: UInt32, _ fn: @escaping (NSManagedObjectContext, Project, Node) throws -> Void) {
+    func execDb(node: UInt32, _ fn: @escaping (NSManagedObjectContext, Project1, ProfilerSection1) throws -> Void) {
         execDb { ctx, p in
-            let request: NSFetchRequest<Node> = NSFetchRequest(entityName: "SpanNode")
+            let request: NSFetchRequest<ProfilerSection1> = NSFetchRequest(entityName: "ProfilerSection1")
             request.predicate = NSPredicate(format: "project = %@ AND order = %d", p!, node)
             if let node = try ctx.fetch(request).first {
                 try fn(ctx, p!, node)
@@ -126,7 +126,7 @@ class NetworkAdaptor: ObservableObject, MsgHandler {
 
     func onMessage(message: Message) {
         DispatchQueue.main.async(group: group) {
-            switch message.getType() {
+            switch message {
             case let .serverConfig(config):
                 self.serverMaxRows = config.maxRows
                 if let msg = checkAndAutoNegociate(maxRows: config.maxRows, minPeriod: config.minPeriod) {
@@ -138,22 +138,26 @@ class NetworkAdaptor: ObservableObject, MsgHandler {
                 }
             case let .project(project):
                 self.handler.handleProject(adaptor: self, message: project)
-            case let .spanAlloc(span):
-                self.handler.handleSpanAlloc(adaptor: self, message: span)
-            case .spanParent:
-                break
-            case .spanFollows:
-                break
-            case let .spanEvent(event):
-                self.handler.handleSpanEvent(adaptor: self, message: event)
-            case let .spanUpdate(span):
-                if self.isRecording && span.recordCount >= self.rowsToRecord {
+            case let .profilerSectionRegister(section):
+                self.handler.handleProfilerSectionRegister(adaptor: self, message: section)
+            case let .event(event):
+                self.handler.handleEvent(adaptor: self, message: event)
+            case let .profilerSectionUpdate(msg):
+                if self.isRecording && msg.recordCount >= self.rowsToRecord {
                     self.isRecording = false
                     self.setMessage("Ready")
                 }
-                self.handler.handleSpanUpdate(adaptor: self, message: span)
-            case let .spanDataset(dataset):
-                self.handler.handleSpanDataset(adaptor: self, message: dataset)
+                self.handler.handleProfilerUpdate(adaptor: self, message: msg)
+            case let .profilerDataset(dataset):
+                self.handler.handleProfilerDataset(adaptor: self, message: dataset)
+            case .spanCallsiteRegister(_):
+                break
+            case .spanEnter(_):
+                break
+            case .spanExit(_):
+                break
+            case .spanRecord(_):
+                break
             }
         }
     }

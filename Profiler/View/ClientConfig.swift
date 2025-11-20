@@ -32,7 +32,7 @@ struct ClientConfig: View {
     @State var period: Int
     @State var averagePoints: Int
     @State var enableRecording: Bool
-    @State var maxLevel: Level
+    @State var maxEventLevel: EventLevel
 
     init(maxRows: UInt32, minPeriod: UInt16) {
         self.minPeriod = minPeriod
@@ -50,7 +50,7 @@ struct ClientConfig: View {
         }
         _enableRecording = .init(initialValue: defaults.enableRecording)
         _averagePoints = .init(initialValue: defaults.averagePoints)
-        _maxLevel = .init(initialValue: defaults.maxLevel)
+        _maxEventLevel = .init(initialValue: defaults.maxEventLevel)
     }
 
     var body: some View {
@@ -75,12 +75,12 @@ struct ClientConfig: View {
                 HStack {
                     Text("Max level:")
                     Spacer()
-                    Picker("", selection: $maxLevel) {
-                        Text(Level.trace.name).foregroundColor(Level.trace.color).tag(Level.trace)
-                        Text(Level.debug.name).foregroundColor(Level.debug.color).tag(Level.debug)
-                        Text(Level.info.name).foregroundColor(Level.info.color).tag(Level.info)
-                        Text(Level.warning.name).foregroundColor(Level.warning.color).tag(Level.warning)
-                        Text(Level.error.name).foregroundColor(Level.error.color).tag(Level.error)
+                    Picker("", selection: $maxEventLevel) {
+                        Text(EventLevel.trace.name).foregroundColor(EventLevel.trace.color).tag(EventLevel.trace)
+                        Text(EventLevel.debug.name).foregroundColor(EventLevel.debug.color).tag(EventLevel.debug)
+                        Text(EventLevel.info.name).foregroundColor(EventLevel.info.color).tag(EventLevel.info)
+                        Text(EventLevel.warn.name).foregroundColor(EventLevel.warn.color).tag(EventLevel.warn)
+                        Text(EventLevel.error.name).foregroundColor(EventLevel.error.color).tag(EventLevel.error)
                     }.frame(width: 128)
                 }
                 Divider()
@@ -99,15 +99,12 @@ struct ClientConfig: View {
             }
             HStack {
                 Button("Continue") {
-                    adaptor.send(config: MessageClientConfig(
-                        maxAveragePoints: UInt32(averagePoints),
-                        maxLevel: maxLevel,
-                        record: MessageClientRecord(
-                            maxRows: UInt32(rows),
-                            enable: enableRecording
-                        ),
-                        period: UInt16(period)
-                    ))
+                    let config = MsgClientConfig()
+                    config.setMaxAveragePoints(UInt32(averagePoints))
+                        .setMaxEventLevel(maxEventLevel)
+                        .setPeriod(UInt16(period));
+                    config.record.setEnable(enableRecording).setMaxRows(UInt32(rows));
+                    adaptor.send(config: config)
                 }.keyboardShortcut(.defaultAction)
                 Button("Cancel", role: .destructive) {
                     adaptor.disconnect()

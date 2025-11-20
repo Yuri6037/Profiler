@@ -43,11 +43,11 @@ public class Connection {
         channel.close(promise: nil)
     }
 
-    public func send(config: MessageClientConfig) {
+    public func send(config: MsgClientConfig) {
         _ = channel.writeAndFlush(config)
     }
 
-    public func send(record: MessageClientRecord) {
+    public func send(record: MsgClientRecord) {
         _ = channel.writeAndFlush(record)
     }
 }

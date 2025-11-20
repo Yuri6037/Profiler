@@ -24,7 +24,7 @@
 import SwiftUI
 
 struct ProjectInfo: View {
-    @ObservedObject var project: Project
+    @ObservedObject var project: Project1
 
     var body: some View {
         VStack {

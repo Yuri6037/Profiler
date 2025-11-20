@@ -24,13 +24,13 @@
 import SwiftUI
 
 struct SpanNodeInfo: View {
-    @ObservedObject var node: Node
+    @ObservedObject var section: ProfilerSection1
 
     var body: some View {
         VStack {
             Text("Node Information").bold()
             VStack(alignment: .leading) {
-                if let metadata = node.wMetadata {
+                if let metadata = section.wMetadata {
                     HStack {
                         Text("Name").bold()
                         Text(metadata.wName)
@@ -50,28 +50,28 @@ struct SpanNodeInfo: View {
                         Text("Module Path").bold()
                         Text(metadata.wModulePath ?? "Unknown")
                     }
-                    HStack {
-                        Text("Level").bold()
-                        Text(metadata.wLevel.name).foregroundColor(metadata.wLevel.color).bold()
-                    }
                 } else {
                     Text("No metadata for this node").bold()
                 }
                 HStack {
+                    Text("Level").bold()
+                    Text(section.wLevel.name).foregroundColor(section.wLevel.color).bold()
+                }
+                HStack {
                     Text("Record count").bold()
-                    Text((node.wRecordsCount).formatted())
+                    Text((section.wRecordsCount).formatted())
                 }
                 HStack {
                     Text("Min time").bold()
-                    Text(node.wMinTime.formatted())
+                    Text(section.wMinTime.formatted())
                 }
                 HStack {
                     Text("Max time").bold()
-                    Text(node.wMaxTime.formatted())
+                    Text(section.wMaxTime.formatted())
                 }
                 HStack {
                     Text("Average time").bold()
-                    Text(node.wAverageTime.formatted())
+                    Text(section.wAverageTime.formatted())
                 }
             }
         }
@@ -80,6 +80,6 @@ struct SpanNodeInfo: View {
 
 struct SpanNodeInfo_Previews: PreviewProvider {
     static var previews: some View {
-        SpanNodeInfo(node: Store.preview.newSample())
+        SpanNodeInfo(section: Store.preview.newSample())
     }
 }

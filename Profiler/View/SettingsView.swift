@@ -40,7 +40,7 @@ struct GeneralSettingsView: View {
 struct NetworkSettingsView: View {
     @AppStorage("network.maxPointsAverage") private var averagePoints = 100
     @AppStorage("network.period") private var period = 200
-    @AppStorage("network.maxLevel") private var maxLevel = Int(Level.trace.raw)
+    @AppStorage("network.maxEventLevel") private var maxEventLevel = Int(EventLevel.trace.rawValue)
     @AppStorage("network.rows") private var rows = 0
     @AppStorage("network.rowsIsDebugServer") private var rowsIsDebugServer = true
     @AppStorage("network.periodIsDebugServer") private var periodIsDebugServer = true
@@ -66,22 +66,22 @@ struct NetworkSettingsView: View {
                 HStack {
                     Text("Max level:")
                     Spacer()
-                    Picker("", selection: $maxLevel) {
-                        Text(Level.trace.name)
-                            .foregroundColor(Level.trace.color)
-                            .tag(Int(Level.trace.raw))
-                        Text(Level.debug.name)
-                            .foregroundColor(Level.debug.color)
-                            .tag(Int(Level.debug.raw))
-                        Text(Level.info.name)
-                            .foregroundColor(Level.info.color)
-                            .tag(Int(Level.info.raw))
-                        Text(Level.warning.name)
-                            .foregroundColor(Level.warning.color)
-                            .tag(Int(Level.warning.raw))
-                        Text(Level.error.name)
-                            .foregroundColor(Level.error.color)
-                            .tag(Int(Level.error.raw))
+                    Picker("", selection: $maxEventLevel) {
+                        Text(EventLevel.trace.name)
+                            .foregroundColor(EventLevel.trace.color)
+                            .tag(Int(EventLevel.trace.rawValue))
+                        Text(EventLevel.debug.name)
+                            .foregroundColor(EventLevel.debug.color)
+                            .tag(Int(EventLevel.debug.rawValue))
+                        Text(EventLevel.info.name)
+                            .foregroundColor(EventLevel.info.color)
+                            .tag(Int(EventLevel.info.rawValue))
+                        Text(EventLevel.warn.name)
+                            .foregroundColor(EventLevel.warn.color)
+                            .tag(Int(EventLevel.warn.rawValue))
+                        Text(EventLevel.error.name)
+                            .foregroundColor(EventLevel.error.color)
+                            .tag(Int(EventLevel.error.rawValue))
                     }
                     .frame(width: 128)
                 }

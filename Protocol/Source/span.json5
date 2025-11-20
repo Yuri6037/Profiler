@@ -1,0 +1,66 @@
+{
+    name: "span",
+    imports: [
+        { protocol: "common", type: "Location" },
+        { protocol: "common", type: "Field" },
+        { protocol: "common", type: "SpanId" },
+        { protocol: "common", type: "UnsizedFieldList" }
+    ],
+    structs: [
+        {
+            name: "Exit",
+            fields: [
+                { name: "id", item_type: "SpanId" },
+                {
+                    name: "end",
+                    raw: {
+                        type: "unsigned",
+                        bits: 64
+                    }
+                }
+            ]
+        }
+    ],
+    messages: [
+        {
+            name: "Callsite",
+            fields: [
+                {
+                    name: "id",
+                    value: {
+                        type: "unsigned",
+                        bits: 32
+                    }
+                },
+                {
+                    name: "name",
+                    value: {
+                        type: "string"
+                    }
+                },
+                { name: "location", item_type: "Location" }
+            ]
+        },
+        {
+            name: "Enter",
+            fields: [
+                { name: "id", item_type: "SpanId" },
+                {
+                    name: "start",
+                    value: {
+                        type: "unsigned",
+                        bits: 64
+                    }
+                },
+                { name: "fields", item_type: "UnsizedFieldList" }
+            ]
+        },
+        {
+            name: "Record",
+            fields: [
+                { name: "id", item_type: "SpanId" },
+                { name: "fields", item_type: "UnsizedFieldList" }
+            ]
+        }
+    ]
+}

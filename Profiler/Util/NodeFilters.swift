@@ -56,28 +56,28 @@ class NodeFilters: ObservableObject {
         switch order {
         case .insertion:
             if distribution == .nLast {
-                return [NSSortDescriptor(keyPath: \ProfilerRecord.order, ascending: false)]
+                return [NSSortDescriptor(keyPath: \ProfilerRecord1.order, ascending: false)]
             } else {
-                return [NSSortDescriptor(keyPath: \ProfilerRecord.order, ascending: true)]
+                return [NSSortDescriptor(keyPath: \ProfilerRecord1.order, ascending: true)]
             }
         case .minimum:
             if distribution == .nLast {
                 return [
-                    NSSortDescriptor(keyPath: \ProfilerRecord.time, ascending: false),
+                    NSSortDescriptor(keyPath: \ProfilerRecord1.time, ascending: false),
                 ]
             } else {
                 return [
-                    NSSortDescriptor(keyPath: \ProfilerRecord.time, ascending: true),
+                    NSSortDescriptor(keyPath: \ProfilerRecord1.time, ascending: true),
                 ]
             }
         case .maximum:
             if distribution == .nLast {
                 return [
-                    NSSortDescriptor(keyPath: \ProfilerRecord.time, ascending: true),
+                    NSSortDescriptor(keyPath: \ProfilerRecord1.time, ascending: true),
                 ]
             } else {
                 return [
-                    NSSortDescriptor(keyPath: \ProfilerRecord.time, ascending: false),
+                    NSSortDescriptor(keyPath: \ProfilerRecord1.time, ascending: false),
                 ]
             }
         }
@@ -109,8 +109,8 @@ class NodeFilters: ObservableObject {
         return predicates
     }
 
-    func getPredicate(node: NSManagedObject, datasets: [NSManagedObject]) -> NSPredicate {
-        var predicates = [NSPredicate(format: "dataset.node=%@", node)]
+    func getPredicate(section: NSManagedObject, datasets: [NSManagedObject]) -> NSPredicate {
+        var predicates = [NSPredicate(format: "node.section=%@", section)]
         if !datasets.isEmpty {
             var predicates1: [NSPredicate] = []
             for dataset in datasets {
@@ -122,8 +122,8 @@ class NodeFilters: ObservableObject {
         return NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
     }
 
-    func getPredicate(size: Int, maxSize: Int, node: NSManagedObject, datasets: [NSManagedObject]) -> NSPredicate {
-        var predicates = [NSPredicate(format: "dataset.node=%@", node)]
+    func getPredicate(size: Int, maxSize: Int, section: NSManagedObject, datasets: [NSManagedObject]) -> NSPredicate {
+        var predicates = [NSPredicate(format: "node.section=%@", section)]
         if !datasets.isEmpty {
             var predicates1: [NSPredicate] = []
             for dataset in datasets {

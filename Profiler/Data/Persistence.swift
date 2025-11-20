@@ -35,7 +35,7 @@ class Store {
         }, inMemory: true)
         let viewContext = result.container.viewContext
         do {
-            _ = Project.newSample(context: viewContext)
+            _ = Project1.newSample(context: viewContext)
             try viewContext.save()
         } catch {
             let nsError = error as NSError

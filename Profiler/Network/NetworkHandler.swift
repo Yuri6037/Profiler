@@ -29,38 +29,38 @@ class NetworkHandler {
     private var evIndex = 0
     private var tree = SpanTree()
 
-    func handleProject(adaptor: NetworkAdaptor, message: MessageProject) {
+    func handleProject(adaptor: NetworkAdaptor, message: MsgProject) {
         tree = SpanTree()
         evIndex = 0
         adaptor.execDb { ctx, _ in
-            let p = Project(context: ctx)
+            let p = Project1(context: ctx)
             p.timestamp = Date()
             p.appName = message.appName
             p.name = message.name
             p.version = message.version
-            p.commandLine = message.commandLine
-            let request: NSFetchRequest<Target> = NSFetchRequest(entityName: "Target")
+            p.commandLine = message.cmdLine
+            let request: NSFetchRequest<Target1> = NSFetchRequest(entityName: "Target1")
             request.predicate = NSPredicate(format: "os = %@ AND family = %@ AND arch = %@", message.target.os, message.target.family, message.target.arch)
             var retrieved = try ctx.fetch(request).first
             if retrieved == nil {
-                retrieved = Target(context: ctx)
+                retrieved = Target1(context: ctx)
                 retrieved?.os = message.target.os
                 retrieved?.family = message.target.family
                 retrieved?.arch = message.target.arch
             }
             p.target = retrieved
             if let cpu = message.cpu {
-                let request: NSFetchRequest<Cpu> = NSFetchRequest(entityName: "Cpu")
+                let request: NSFetchRequest<Cpu1> = NSFetchRequest(entityName: "Cpu1")
                 request.predicate = NSPredicate(format: "name = %@ AND coreCount = %d", cpu.name, cpu.coreCount)
                 var retrieved = try ctx.fetch(request).first
                 if retrieved == nil {
-                    retrieved = Cpu(context: ctx)
+                    retrieved = Cpu1(context: ctx)
                     retrieved?.name = cpu.name
                     retrieved?.coreCount = Int32(cpu.coreCount)
                 }
                 p.cpu = retrieved
             }
-            let zerospan = Node(context: ctx)
+            let zerospan = ProfilerSection1(context: ctx)
             zerospan.project = p
             zerospan.path = "/"
             zerospan.order = 0
@@ -70,136 +70,153 @@ class NetworkHandler {
         }
     }
 
-    func handleSpanAlloc(adaptor: NetworkAdaptor, message: MessageSpanAlloc) {
-        tree.addNode(Span(name: message.metadata.name, id: message.id))
+    private func extractTargetModule(_ baseString: String) -> (String, String) {
+        var target = baseString;
+        var module: String? = nil;
+        if let r = baseString
+            .range(of: "::") {
+            target = String(baseString[...r.lowerBound])
+            module = String(baseString[r.upperBound...])
+        }
+        return (target, module ?? "main")
+    }
+
+    func handleProfilerSectionRegister(adaptor: NetworkAdaptor, message: MsgProfilerSection) {
+        tree.addNode(Span(name: message.name, id: message.header.id))
         adaptor.execDb { ctx, p in
-            let node = Node(context: ctx)
+            let node = ProfilerSection1(context: ctx)
             node.project = p
-            node.order = Int32(message.id)
-            let metadata = NodeMetadata(context: ctx)
-            metadata.level = Int16(message.metadata.level.raw)
-            metadata.file = message.metadata.file
-            metadata.modulePath = message.metadata.modulePath
-            metadata.target = message.metadata.target
-            metadata.line = message.metadata.line != nil ? Int32(message.metadata.line!) : -1
-            metadata.name = message.metadata.name
+            node.order = Int32(bitPattern: message.header.id)
+            node.level = Int16(message.header.bin.level)
+            let metadata = Metadata1(context: ctx)
+            metadata.file = message.location.file
+            let (target, module) = self.extractTargetModule(message.location.modulePath)
+            metadata.modulePath = module
+            metadata.target = target
+            metadata.line = Int32(message.location.line)
+            metadata.name = message.name
             node.metadata = metadata
-            node.path = "/" + message.metadata.name
+            node.path = "/" + message.name
             try ctx.save()
         }
     }
 
-    func handleSpanParent(adaptor: NetworkAdaptor, message: MessageSpanParent) {
-        if tree.relocateNode(message.id, newParent: message.parentNode) {
-            let path = tree.getPath(message.id)
-            adaptor.execDb(node: message.id) { ctx, _, node in
-                node.path = path
-                try ctx.save()
-            }
-        }
-    }
-
-    func handleSpanFollows(adaptor: NetworkAdaptor, message: MessageSpanFollows) {
-        if let parent = tree.root.findParent(message.follows) {
-            if tree.relocateNode(message.id, newParent: parent) {
-                let path = tree.getPath(message.id)
-                adaptor.execDb(node: message.id) { ctx, _, node in
-                    node.path = path
-                    try ctx.save()
-                }
-            }
-        }
-    }
-
-    func handleSpanEvent(adaptor: NetworkAdaptor, message: MessageSpanEvent) {
-        adaptor.execDb(node: message.id) { ctx, _, node in
-            let e = Event(context: ctx)
-            e.node = node
-            e.level = Int16(message.level.raw)
-            e.timestamp = Date(timeIntervalSince1970: Double(message.timestamp))
-            e.message = message.message?.toString() ?? ""
-            e.target = message.target
-            e.module = message.module
+    func handleEvent(adaptor: NetworkAdaptor, message: MsgEventLog) {
+        adaptor.execDb { ctx, p in
+            let e = Event1(context: ctx)
+            e.project = p
+            e.level = Int16(message.header.bin.level)
+            e.timestamp = Date(timeIntervalSince1970: Double(message.header.timestamp))
+            //e.message = message.message?.toString() ?? ""
+            let (target, module) = self.extractTargetModule(message.location.modulePath)
+            e.target = target
+            e.module = module
             e.order = Int64(self.evIndex)
             self.evIndex += 1
-            for vv in message.variables {
-                let v = Variable(context: ctx)
-                v.event = e
-                v.data = vv.toString()
+            for vv in try message.fields.toArray() {
+                if vv.name == "message" {
+                    e.message = vv.value.toString()
+                } else {
+                    let v = Variable1(context: ctx)
+                    v.event = e
+                    v.data = vv.toString()
+                }
             }
             try ctx.save()
         }
     }
 
-    func handleSpanUpdate(adaptor: NetworkAdaptor, message: MessageSpanUpdate) {
+    func handleProfilerUpdate(adaptor: NetworkAdaptor, message: MsgProfilerSectionUpdate) {
         adaptor.execDb(node: message.id) { ctx, _, node in
-            node.averageTime = Int64(bitPattern: message.averageTime.nanoseconds)
-            node.maxTime = Int64(bitPattern: message.maxTime.nanoseconds)
-            node.minTime = Int64(bitPattern: message.minTime.nanoseconds)
+            let av = Duration(seconds: message.averageTime.seconds, nanoseconds: message.averageTime.nanoSeconds)
+            let max = Duration(seconds: message.maxTime.seconds, nanoseconds: message.maxTime.nanoSeconds)
+            let min = Duration(seconds: message.minTime.seconds, nanoseconds: message.minTime.nanoSeconds)
+            node.averageTime = Int64(bitPattern: av.nanoseconds)
+            node.maxTime = Int64(bitPattern: max.nanoseconds)
+            node.minTime = Int64(bitPattern: min.nanoseconds)
             try ctx.save()
         }
     }
+    
+    private struct TmpNode {
+        let node: ProfilerNode1
+        var index: Int = 0
+        var maxTime: UInt64 = 0
+        var minTime: UInt64 = UInt64.max
+        var avgTime: UInt64 = 0
+        var timeValues: [UInt64] = []
+    }
 
-    func handleSpanDataset(adaptor: NetworkAdaptor, message: MessageSpanDataset) {
-        let total = UInt(message.recordCount)
+    func handleProfilerDataset(adaptor: NetworkAdaptor, message: MsgProfilerDataset) {
+        let total = UInt(message.records.count)
         if total == 0 {
             // Do not attempt to import a 0 entry dataset.
             return
         }
         let progress = adaptor.progressList.begin(text: "Importing dataset...", total: total)
-        adaptor.execDb(node: message.id) { ctx, _, node in
-            let medianHalfIndex = total > 1 ? total / 2 - 1 : 0
-            let medianCount = total % 2 == 0 ? 2 : 1
-            let dataset = ProfilerDataset(context: ctx)
+        adaptor.execDb { ctx, p in
+            let records = try message.records.toArray();
+            let dataset = ProfilerDataset1(context: ctx)
             dataset.timestamp = Date()
-            dataset.node = node
-            var recordIndex = node.wRecordsCount
-            var maxTime = UInt64(0)
-            var minTime = UInt64.max
-            var averageTime = UInt64(0)
-            var timeValues: [UInt64] = []
-            for log in message.content {
-                let record = ProfilerRecord(context: ctx)
-                record.order = Int64(recordIndex)
-                recordIndex += 1
-                record.dataset = dataset
-                record.message = log.message?.toString() ?? ""
-                let time = log.duration.nanoseconds
+            dataset.project = p
+            var nodes: [UInt32: TmpNode] = [:]
+            for rec in records {
+                let node1 = nodes[rec.header.id];
+                if node1 == nil {
+                    let n = ProfilerNode1(context: ctx)
+                    n.section = p?.wSections.first(where: { $0.order == rec.header.id })
+                    n.dataset = dataset
+                    nodes[rec.header.id] = TmpNode(node: n)
+                }
+                var node = node1!
+                let record = ProfilerRecord1(context: ctx)
+                record.order = Int64(node.index)
+                node.index += 1
+                record.start = Int64(bitPattern: rec.header.start)
+                record.end = Int64(bitPattern: rec.header.end)
+                let time = rec.header.end - rec.header.start
                 record.time = Int64(bitPattern: time)
-                if time > maxTime {
-                    maxTime = time
+                if time > node.maxTime {
+                    node.maxTime = time
                 }
-                if time < minTime {
-                    minTime = time
+                if time < node.minTime {
+                    node.minTime = time
                 }
-                averageTime += time
-                for vv in log.variables {
-                    let v = Variable(context: ctx)
-                    v.record = record
-                    v.data = vv.toString()
+                node.avgTime += time
+                for vv in try rec.fields.toArray() {
+                    if vv.name == "message" {
+                        record.message = vv.value.toString()
+                    } else {
+                        let v = Variable1(context: ctx)
+                        v.record = record
+                        v.data = vv.toString()
+                    }
                 }
-                timeValues.append(time)
+                node.timeValues.append(time)
                 progress.advance()
             }
-            averageTime = averageTime / UInt64(total)
-            dataset.averageTime = Int64(bitPattern: averageTime)
-            dataset.minTime = Int64(bitPattern: minTime)
-            dataset.maxTime = Int64(bitPattern: maxTime)
-            timeValues.sort()
-            let medianTime: UInt64
-            if medianCount == 2 {
-                medianTime = (timeValues[Int(medianHalfIndex)] + timeValues[Int(medianHalfIndex) + 1]) / 2
-            } else {
-                medianTime = timeValues[Int(medianHalfIndex)]
-            }
-            dataset.medianTime = Int64(bitPattern: medianTime)
-            let averages = node.wDatasets.map { UInt64(bitPattern: $0.averageTime) }.reduce(0, +);
-            node.averageTime = Int64(bitPattern: averages / UInt64(node.wDatasets.count))
-            if minTime < UInt64(bitPattern: node.minTime) {
-                node.minTime = Int64(bitPattern: minTime)
-            }
-            if maxTime > UInt64(bitPattern: node.maxTime) {
-                node.maxTime = Int64(bitPattern: maxTime)
+            for (index, _) in nodes {
+                var node = nodes[index]!
+                let medianHalfIndex = node.index > 1 ? node.index / 2 - 1 : 0
+                let medianCount = node.index % 2 == 0 ? 2 : 1
+                node.avgTime = node.avgTime / UInt64(node.index)
+                node.node.averageTime = Int64(bitPattern: node.avgTime)
+                node.node.minTime = Int64(bitPattern: node.minTime)
+                node.node.maxTime = Int64(bitPattern: node.maxTime)
+                node.timeValues.sort()
+                if medianCount == 2 {
+                    node.node.medianTime = Int64(bitPattern: (node.timeValues[Int(medianHalfIndex)] + node.timeValues[Int(medianHalfIndex) + 1]) / 2)
+                } else {
+                    node.node.medianTime = Int64(bitPattern: node.timeValues[Int(medianHalfIndex)])
+                }
+                if node.minTime < node.node.section!.minTime {
+                    node.node.section?.minTime = Int64(bitPattern: node.minTime)
+                }
+                if node.maxTime > node.node.section!.maxTime {
+                    node.node.section?.maxTime = Int64(bitPattern: node.maxTime)
+                }
+                let averages = node.node.section!.wNodes.map { UInt64(bitPattern: $0.averageTime) }.reduce(0, +);
+                node.node.section?.averageTime = Int64(bitPattern: (averages + node.avgTime) / UInt64(node.node.section!.wNodes.count + 1))
             }
             try ctx.save()
             adaptor.progressList.end(progress)

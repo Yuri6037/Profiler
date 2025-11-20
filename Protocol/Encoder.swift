@@ -23,11 +23,12 @@
 
 import Foundation
 import NIO
+import BP3DProto
 
 final class Encoder: MessageToByteEncoder {
     public typealias OutboundIn = Writable
 
     public func encode(data: OutboundIn, out: inout ByteBuffer) throws {
-        data.write(buffer: &out)
+        try data.write(buffer: &out)
     }
 }

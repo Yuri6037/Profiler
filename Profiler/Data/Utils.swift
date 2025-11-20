@@ -82,7 +82,7 @@ struct StoreUtils {
 
     private func findProject(_ params: [String: Any], _ ctx: NSManagedObjectContext) throws -> Bool {
         let date: Date? = params["timestamp"] as? UInt64 != nil ? Date(fromTimestamp: params["timestamp"] as! UInt64) : nil;
-        let req = Project.fetchRequest();
+        let req = Project1.fetchRequest();
         req.fetchLimit = 1;
         req.predicate = NSPredicate(format: "appName=%@ AND name=%@ AND commandLine=%@ AND timestamp=%@ AND version=%@", params["appName"] as? String ?? NSNull(), params["name"] as? String ?? NSNull(), params["commandLine"] as? String ?? NSNull(), date as? NSDate ?? NSNull(), params["version"] as? String ?? NSNull());
         let obj = try ctx.fetch(req);
@@ -143,7 +143,7 @@ struct StoreUtils {
         return obj
     }
 
-    func exportJson(_ proj: Project, progressList: ProgressList, onFinish: @escaping (Data?, NSError?) -> Void) {
+    func exportJson(_ proj: Project1, progressList: ProgressList, onFinish: @escaping (Data?, NSError?) -> Void) {
         let projId = proj.objectID
         container.performBackgroundTask { ctx in
             let proj = ctx.object(with: projId)
@@ -176,23 +176,25 @@ struct StoreUtils {
         }
     }
 
-    func deleteProject(_ proj: Project, onFinish: @escaping (NSError?) -> Void) {
+    func deleteProject(_ proj: Project1, onFinish: @escaping (NSError?) -> Void) {
         let targetId = proj.target?.projects?.count ?? 0 == 1 ? proj.target?.objectID : nil
         let cpuId = proj.cpu?.projects?.count ?? 0 == 1 ? proj.cpu?.objectID : nil
         let projId = proj.objectID
         container.performBackgroundTask { ctx in
             ctx.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
             let proj = ctx.object(with: projId)
-            let fvariables = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: Variable.self))
-            fvariables.predicate = NSPredicate(format: "record.dataset.node.project = %@ OR event.node.project = %@", proj, proj)
-            let frecords = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: ProfilerRecord.self))
-            frecords.predicate = NSPredicate(format: "dataset.node.project = %@", proj)
-            let fevents = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: Event.self))
-            fevents.predicate = NSPredicate(format: "node.project = %@", proj)
-            let fdatasets = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: ProfilerDataset.self))
-            fdatasets.predicate = NSPredicate(format: "node.project = %@", proj)
-            let fnodes = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: Node.self))
-            fnodes.predicate = NSPredicate(format: "project = %@", proj)
+            let fvariables = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: Variable1.self))
+            fvariables.predicate = NSPredicate(format: "record.dataset.project = %@ OR event.project = %@", proj, proj)
+            let frecords = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: ProfilerRecord1.self))
+            frecords.predicate = NSPredicate(format: "dataset.project = %@", proj)
+            let fevents = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: Event1.self))
+            fevents.predicate = NSPredicate(format: "project = %@", proj)
+            let fdatasets = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: ProfilerDataset1.self))
+            fdatasets.predicate = NSPredicate(format: "project = %@", proj)
+            let fnodes = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: ProfilerNode1.self))
+            fnodes.predicate = NSPredicate(format: "dataset.project = %@", proj)
+            let fsections = NSFetchRequest<NSFetchRequestResult>(entityName: String(describing: ProfilerSection1.self))
+            fsections.predicate = NSPredicate(format: "project = %@", proj)
             do {
                 let dv = NSBatchDeleteRequest(fetchRequest: fvariables)
                 let dr = NSBatchDeleteRequest(fetchRequest: frecords)

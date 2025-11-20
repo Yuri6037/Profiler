@@ -24,7 +24,7 @@
 import Foundation
 import NIO
 
-public struct MessageClientRecord: Writable {
+/*public struct MessageClientRecord: Writable {
     public let maxRows: UInt32
     public let enable: Bool
 
@@ -37,4 +37,4 @@ public struct MessageClientRecord: Writable {
         maxRows.write(buffer: &buffer)
         enable.write(buffer: &buffer)
     }
-}
+}*/

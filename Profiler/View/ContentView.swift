@@ -34,14 +34,14 @@ struct ContentView: View {
     @Environment(\.persistentContainer) private var container;
 
     @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Project.timestamp, ascending: true)],
+        sortDescriptors: [NSSortDescriptor(keyPath: \Project1.timestamp, ascending: true)],
         animation: .default
     )
-    private var items: FetchedResults<Project>
+    private var items: FetchedResults<Project1>
 
-    @Binding var projectSelection: Project?
-    @State private var nodeSelection: Node?
-    @State private var datasetsSelection: Set<ProfilerDataset> = []
+    @Binding var projectSelection: Project1?
+    @State private var sectionSelection: ProfilerSection1?
+    @State private var datasetsSelection: Set<ProfilerDataset1> = []
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var deleteMode: Bool = false
     @State private var address = ""
@@ -95,7 +95,7 @@ struct ContentView: View {
         }
         .onChange(of: adaptor.projectId) { pid in
             if let pid {
-                projectSelection = viewContext.object(with: pid) as? Project
+                projectSelection = viewContext.object(with: pid) as? Project1
             }
         }
     }
@@ -106,14 +106,14 @@ struct ContentView: View {
             sidebar: { sidebar },
             content: {
                 if let project = projectSelection {
-                    ProjectDetails(project: project, node: $nodeSelection, datasets: $datasetsSelection)
+                    ProjectDetails(project: project, section: $sectionSelection, datasets: $datasetsSelection)
                 } else {
                     Text("Select an item")
                 }
             },
             detail: {
-                if let node = nodeSelection {
-                    SpanNodeDetails(node: node, datasets: $datasetsSelection)
+                if let section = sectionSelection {
+                    SpanNodeDetails(section: section, datasets: $datasetsSelection)
                         .environmentObject(filters)
                         .toolbar {
                             Picker("Order", selection: $filters.order) {
@@ -168,7 +168,7 @@ struct ContentView: View {
         }
     }
 
-    private func deleteItem(project: Project) {
+    private func deleteItem(project: Project1) {
         projectSelection = project
         deleteItem()
     }
@@ -176,7 +176,7 @@ struct ContentView: View {
     private func deleteItem() {
         if let selection = projectSelection {
             projectSelection = nil
-            nodeSelection = nil
+            sectionSelection = nil
             deleteMode = true
             withAnimation {
                 StoreUtils(container: container).deleteProject(selection) { error in

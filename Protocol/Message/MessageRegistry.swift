@@ -23,20 +23,25 @@
 
 import Foundation
 import NIO
+import BP3DProto
 
 enum MessageRegistry {
-    private static var map: [UInt8: Message.Type] = [
-        0: MessageProject.self,
-        1: MessageSpanAlloc.self,
-        2: MessageSpanParent.self,
-        3: MessageSpanFollows.self,
-        4: MessageSpanEvent.self,
-        5: MessageSpanUpdate.self,
-        6: MessageSpanDataset.self,
-        7: MessageServerConfig.self,
+    private static var map: [MessageType: MsgFactory.Type] = [
+        MessageType.project: MsgWrapper<MsgProject>.self,
+        MessageType.profilerSectionRegister: MsgWrapper<MsgProfilerSection>.self,
+        MessageType.event: MsgWrapper<MsgEventLog>.self,
+        MessageType.profilerSectionUpdate: MsgWrapper<MsgProfilerSectionUpdate>.self,
+        MessageType.profilerDataset: MsgWrapper<MsgProfilerDataset>.self,
+        MessageType.serverConfig: MsgWrapper<MsgServerConfig>.self,
+        MessageType.spanCallsiteRegister: MsgWrapper<MsgSpanCallsite>.self,
+        MessageType.spanEnter: MsgWrapper<MsgSpanEnter>.self,
+        MessageType.spanExit: MsgWrapper<MsgSpanExit>.self,
+        MessageType.spanRecord: MsgWrapper<MsgSpanRecord>.self,
     ]
 
-    public static func read(type: UInt8, buffer: inout ByteBuffer) throws -> Message? {
-        try map[type]?.read(buffer: &buffer)
+    public static func read(type: MessageType, buffer: inout ByteBuffer) throws -> Message? {
+        guard let ty = map[type] else { return nil }
+        let msg = try ty.fromBytes(buffer);
+        return msg.data.toMessage()
     }
 }

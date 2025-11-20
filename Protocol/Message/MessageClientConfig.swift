@@ -24,7 +24,7 @@
 import Foundation
 import NIO
 
-public struct MessageClientConfig: Writable {
+/*public struct MessageClientConfig: Writable {
     public let maxAveragePoints: UInt32
     public let maxLevel: Level?
     public let record: MessageClientRecord
@@ -43,4 +43,4 @@ public struct MessageClientConfig: Writable {
         record.write(buffer: &buffer)
         period.write(buffer: &buffer)
     }
-}
+}*/

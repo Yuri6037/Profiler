@@ -29,7 +29,7 @@ class ExportManager: ObservableObject {
     private let container: NSPersistentContainer;
     private let errorHandler: ErrorHandler;
     private let progressList: ProgressList;
-    @Published var projectSelection: Project?
+    @Published var projectSelection: Project1?
     @Published var isRunning = false;
     @Published var showExportDialog = false;
     @Published var showImportDialog = false;
@@ -91,7 +91,7 @@ class ExportManager: ObservableObject {
 #endif
     }
 
-    func exportJson(_ project: Project? = nil) {
+    func exportJson(_ project: Project1? = nil) {
         if let proj = projectSelection ?? project {
             let name = proj.wName + "_" + proj.wTimestamp.toISO8601().replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: ":", with: "_").replacingOccurrences(of: "-", with: "_") + ".bp3dprof"
             dialogText = "Exporting project " + proj.wAppName + " - " + proj.wName + "..."

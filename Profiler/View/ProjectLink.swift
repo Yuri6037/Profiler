@@ -25,8 +25,8 @@ import SwiftUI
 
 struct ProjectLink: View {
     @EnvironmentObject private var exportManager: ExportManager
-    @ObservedObject var project: Project
-    let onDelete: (Project) -> Void
+    @ObservedObject var project: Project1
+    let onDelete: (Project1) -> Void
 
     var body: some View {
         NavigationLink(value: project) {

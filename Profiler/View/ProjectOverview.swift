@@ -25,11 +25,11 @@ import CoreData
 import SwiftUI
 
 struct NodeDashboard: View {
-    @ObservedObject var node: Node
+    @ObservedObject var section: ProfilerSection1
 
     var body: some View {
-        GroupBox(label: Label(node.wPath, systemImage: "doc").foregroundColor(node.wMetadata?.wLevel.color ?? .accentColor)) {
-            if let metadata = node.wMetadata {
+        GroupBox(label: Label(section.wPath, systemImage: "doc").foregroundColor(section.wLevel.color ?? .accentColor)) {
+            if let metadata = section.wMetadata {
                 HStack {
                     Text("Name").bold()
                     Spacer()
@@ -53,28 +53,28 @@ struct NodeDashboard: View {
                     Spacer()
                     Text(metadata.wModulePath ?? "Unknown")
                 }
-                HStack {
-                    Text("Level").bold()
-                    Spacer()
-                    Text(metadata.wLevel.name).foregroundColor(metadata.wLevel.color).bold()
-                }
             } else {
                 Text("No metadata for this node").bold()
             }
             HStack {
+                Text("Level").bold()
+                Spacer()
+                Text(section.wLevel.name).foregroundColor(section.wLevel.color).bold()
+            }
+            HStack {
                 Text("Min time").bold()
                 Spacer()
-                Text(node.wMinTime.formatted())
+                Text(section.wMinTime.formatted())
             }
             HStack {
                 Text("Max time").bold()
                 Spacer()
-                Text(node.wMaxTime.formatted())
+                Text(section.wMaxTime.formatted())
             }
             HStack {
                 Text("Average time").bold()
                 Spacer()
-                Text(node.wAverageTime.formatted())
+                Text(section.wAverageTime.formatted())
             }
         }.padding()
     }
@@ -85,14 +85,14 @@ struct ProjectOverview: View {
     @EnvironmentObject private var adaptor: NetworkAdaptor
     @EnvironmentObject private var errorHandler: ErrorHandler
     @Environment(\.persistentContainer) private var container: NSPersistentContainer
-    @ObservedObject private var project: Project
-    @FetchRequest private var events: FetchedResults<Event>
+    @ObservedObject private var project: Project1
+    @FetchRequest private var events: FetchedResults<Event1>
 
-    init(project: Project) {
+    init(project: Project1) {
         self.project = project
-        let events: NSFetchRequest<Event> = Event.fetchRequest()
-        events.sortDescriptors = [NSSortDescriptor(keyPath: \Event.order, ascending: true)]
-        events.predicate = NSPredicate(format: "node.project=%@", project)
+        let events: NSFetchRequest<Event1> = Event1.fetchRequest()
+        events.sortDescriptors = [NSSortDescriptor(keyPath: \Event1.order, ascending: true)]
+        events.predicate = NSPredicate(format: "project=%@", project)
         events.fetchLimit = MAX_UI_ROWS
         _events = FetchRequest(fetchRequest: events)
     }
@@ -103,13 +103,13 @@ struct ProjectOverview: View {
                 ScrollView {
                     if g.size.width > 500 {
                         LazyVGrid(columns: [.init(), .init()]) {
-                            ForEach(project.wNodes) { item in
-                                NodeDashboard(node: item)
+                            ForEach(project.wSections) { item in
+                                NodeDashboard(section: item)
                             }
                         }
                     } else {
-                        ForEach(project.wNodes) { item in
-                            NodeDashboard(node: item)
+                        ForEach(project.wSections) { item in
+                            NodeDashboard(section: item)
                         }
                     }
                 }
@@ -127,7 +127,7 @@ struct ProjectOverview: View {
 struct ProjectOverview_Previews: PreviewProvider {
     static var previews: some View {
         VStack {
-            NodeDashboard(node: Store.preview.newSample())
+            NodeDashboard(section: Store.preview.newSample())
             ProjectOverview(project: Store.preview.newSample())
                 .environment(\.persistentContainer, Store.preview.container)
                 .environmentObject(ErrorHandler())

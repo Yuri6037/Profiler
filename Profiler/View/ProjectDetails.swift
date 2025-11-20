@@ -25,24 +25,24 @@ import CoreData
 import SwiftUI
 
 struct ProjectDetails: View {
-    @ObservedObject var project: Project
+    @ObservedObject var project: Project1
 
-    @Binding var node: Node?
-    @Binding var datasets: Set<ProfilerDataset>
+    @Binding var section: ProfilerSection1?
+    @Binding var datasets: Set<ProfilerDataset1>
 
     @State var showInfoSheet = false
 
-    @FetchRequest var datasetList: FetchedResults<ProfilerDataset>
+    @FetchRequest var datasetList: FetchedResults<ProfilerDataset1>
 
     @Environment(\.horizontalSizeClass) var sizeClass;
 
-    init(project: Project, node: Binding<Node?>, datasets: Binding<Set<ProfilerDataset>>) {
+    init(project: Project1, section: Binding<ProfilerSection1?>, datasets: Binding<Set<ProfilerDataset1>>) {
         self.project = project
-        _node = node
+        _section = section
         _datasets = datasets
-        let datasetReq: NSFetchRequest<ProfilerDataset> = ProfilerDataset.fetchRequest()
-        datasetReq.sortDescriptors = [NSSortDescriptor(keyPath: \ProfilerDataset.timestamp, ascending: true)]
-        datasetReq.predicate = NSPredicate(format: "node.project=%@", project)
+        let datasetReq: NSFetchRequest<ProfilerDataset1> = ProfilerDataset1.fetchRequest()
+        datasetReq.sortDescriptors = [NSSortDescriptor(keyPath: \ProfilerDataset1.timestamp, ascending: true)]
+        datasetReq.predicate = NSPredicate(format: "project=%@", project)
         datasetReq.fetchLimit = MAX_UI_ROWS
         _datasetList = FetchRequest(fetchRequest: datasetReq)
     }
@@ -53,9 +53,9 @@ struct ProjectDetails: View {
                 if g.size.width > 500 && sizeClass == .regular {
                     HStack {
                         ProjectInfo(project: project)
-                        if let node {
+                        if let section {
                             Spacer()
-                            SpanNodeInfo(node: node)
+                            SpanNodeInfo(section: section)
                         }
                     }.padding(.horizontal).padding(.top)
                 } else {
@@ -68,9 +68,9 @@ struct ProjectDetails: View {
                             VStack {
                                 HStack {
                                     ProjectInfo(project: project)
-                                    if let node {
+                                    if let section {
                                         Spacer()
-                                        SpanNodeInfo(node: node)
+                                        SpanNodeInfo(section: section)
                                     }
                                 }.padding()
                                 Button(action: { showInfoSheet = false }) {
@@ -89,12 +89,12 @@ struct ProjectDetails: View {
                     }.padding()
                 }
                 Divider()
-                List(selection: $node) {
+                List(selection: $section) {
                     NavigationLink(destination: { ProjectOverview(project: project) }) {
                         ToolButton(icon: "filemenu.and.cursorarrow", text: "Project Overview", value: 0)
                         Text("Project Overview")
                     }
-                    ForEach(project.wNodes.sorted(by: { $1.wOrder > $0.wOrder })) { item in
+                    ForEach(project.wSections.sorted(by: { $1.wOrder > $0.wOrder })) { item in
                         NavigationLink(value: item) {
                             ToolButton(icon: "folder", text: item.wPath, value: 0)
                             Text(item.wPath)
@@ -118,6 +118,6 @@ struct ProjectDetails: View {
 
 struct ProjectDetails_Previews: PreviewProvider {
     static var previews: some View {
-        ProjectDetails(project: Store.preview.newSample(), node: .constant(nil), datasets: .constant([]))
+        ProjectDetails(project: Store.preview.newSample(), section: .constant(nil), datasets: .constant([]))
     }
 }

@@ -43,7 +43,7 @@ struct Defaults {
 struct ClientConfigDefaults {
     let averagePoints: Int
     let period: Int
-    let maxLevel: Level
+    let maxEventLevel: EventLevel
     let rows: Int
     let rowsIsDebugServer: Bool
     let periodIsDebugServer: Bool
@@ -52,7 +52,7 @@ struct ClientConfigDefaults {
     init() {
         averagePoints = Defaults.integer(forKey: "network.maxPointsAverage") ?? 100
         period = Defaults.integer(forKey: "network.period") ?? 200
-        maxLevel = Level(fromRaw: UInt8(Defaults.integer(forKey: "network.maxLevel") ?? 0))
+        maxEventLevel = EventLevel(rawValue: UInt8(Defaults.integer(forKey: "network.maxEventLevel") ?? 0))!
         rows = Defaults.integer(forKey: "network.rows") ?? 0
         rowsIsDebugServer = Defaults.bool(forKey: "network.rowsIsDebugServer") ?? true
         periodIsDebugServer = Defaults.bool(forKey: "network.periodIsDebugServer") ?? true
@@ -60,7 +60,7 @@ struct ClientConfigDefaults {
     }
 }
 
-func checkAndAutoNegociate(maxRows: UInt32, minPeriod: UInt16) -> MessageClientConfig? {
+func checkAndAutoNegociate(maxRows: UInt32, minPeriod: UInt16) -> MsgClientConfig? {
     let flag = Defaults.bool(forKey: "general.autoNegociate") ?? false
     if !flag {
         return nil
@@ -78,9 +78,8 @@ func checkAndAutoNegociate(maxRows: UInt32, minPeriod: UInt16) -> MessageClientC
     } else {
         period = Int(defaults.period < minPeriod ? Int(minPeriod) : defaults.period)
     }
-    return MessageClientConfig(
-        maxAveragePoints: UInt32(defaults.averagePoints),
-        record: MessageClientRecord(maxRows: UInt32(rows), enable: defaults.enableRecording),
-        period: UInt16(period)
-    )
+    let msg = MsgClientConfig();
+    msg.setMaxAveragePoints(UInt32(defaults.averagePoints)).setPeriod(UInt16(period));
+    msg.record.setEnable(defaults.enableRecording).setMaxRows(UInt32(rows));
+    return msg
 }

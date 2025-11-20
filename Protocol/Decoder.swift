@@ -36,9 +36,9 @@ enum MsgDecodeError: Error {
 }
 
 final class FrameDecoder: ByteToMessageDecoder {
-    typealias InboundOut = (ByteBuffer?, Error?)
+    typealias InboundOut = (MessageType?, ByteBuffer?, Error?)
     private final var state = ProtocolState.handshake
-    private var length: UInt32?
+    private var hdr: MessageHeader<ByteBuffer>?
 
     private func decodeHello(buffer: inout ByteBuffer) -> ByteBuffer? {
         guard let slice = buffer.readSlice(length: Constants.helloMessageSize) else {
@@ -56,50 +56,48 @@ final class FrameDecoder: ByteToMessageDecoder {
                 let msg = try Constants.proto.initialHandshake(buffer: &buffer)
                 let _ = context.writeAndFlush(NIOAny(msg))
             } catch {
-                context.fireChannelRead(wrapInboundOut((nil, error)))
+                context.fireChannelRead(wrapInboundOut((nil, nil, error)))
                 let _ = context.close()
             }
             state = .running
             return .continue
         }
-        if let length {
-            guard let buffer = buffer.readSlice(length: Int(length)) else {
+        if let hdr {
+            guard let buffer = buffer.readSlice(length: Int(hdr.size)) else {
                 return .needMoreData
             }
-            context.fireChannelRead(wrapInboundOut((buffer, nil)))
-            self.length = nil
+            guard let ty = hdr.type else {
+                throw MsgDecodeError.unknownMessage(hdr.bin.type);
+            }
+            context.fireChannelRead(wrapInboundOut((ty, buffer, nil)))
+            self.hdr = nil
         } else {
-            guard let length = buffer.readInteger(endianness: .little, as: UInt32.self) else {
+            guard let header = buffer.readSlice(length: SIZE_MESSAGE_HEADER) else {
                 return .needMoreData
             }
-            self.length = length;
+            self.hdr = MessageHeader(header);
         }
         return .continue
     }
 }
 
 final class MessageDecoder: ChannelInboundHandler {
-    public typealias InboundIn = (ByteBuffer?, Error?)
+    public typealias InboundIn = (MessageType?, ByteBuffer?, Error?)
     public typealias InboundOut = (Message?, Error?)
 
-    public func decodeInternal(context: ChannelHandlerContext, buffer: inout ByteBuffer) throws {
-        guard let ty = buffer.readInteger(endianness: .little, as: UInt8.self) else {
-            throw MsgDecodeError.eof
-        }
-        guard let msg = try MessageRegistry.read(type: ty, buffer: &buffer) else {
-            throw MsgDecodeError.unknownMessage(ty)
-        }
+    public func decodeInternal(context: ChannelHandlerContext, ty: MessageType, buffer: inout ByteBuffer) throws {
+        let msg = try MessageRegistry.read(type: ty, buffer: &buffer)!;
         context.fireChannelRead(wrapInboundOut((msg, nil)))
     }
 
     public func channelRead(context: ChannelHandlerContext, data: NIOAny) {
-        let (buffer, error) = unwrapInboundIn(data)
+        let (ty, buffer, error) = unwrapInboundIn(data)
         if let error = error {
             context.fireChannelRead(wrapInboundOut((nil, error)))
         }
         do {
             if var buffer = buffer {
-                try self.decodeInternal(context: context, buffer: &buffer)
+                try self.decodeInternal(context: context, ty: ty!, buffer: &buffer)
             }
         } catch {
             context.fireChannelRead(wrapInboundOut((nil, error)))

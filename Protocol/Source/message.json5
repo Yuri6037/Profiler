@@ -1,0 +1,94 @@
+{
+    name: "message",
+    types: [
+        {
+            name: "Varchar63",
+            value: {
+                type: "string",
+                max_len: 63
+            }
+        }
+    ],
+    enums: [
+        {
+            name: "Type",
+            variants: {
+                "Project": 0,
+                "ProfilerSectionRegister": 1,
+                "Event": 4,
+                "ProfilerSectionUpdate": 5,
+                "ProfilerDataset": 6,
+                "ServerConfig": 7,
+                "SpanCallsiteRegister": 8,
+                "SpanEnter": 9,
+                "SpanExit": 10,
+                "SpanRecord": 11
+            }
+        }
+    ],
+    structs: [
+        {
+            name: "Header",
+            fields: [
+                {
+                    name: "size",
+                    raw: {
+                        type: "unsigned",
+                        bits: 32
+                    }
+                },
+                {
+                    name: "type",
+                    raw: {
+                        type: "unsigned",
+                        bits: 8
+                    },
+                    view: {
+                        type: "enum",
+                        name: "Type"
+                    }
+                }
+            ]
+        }
+    ],
+    messages: [
+        {
+            name: "Target",
+            fields: [
+                { name: "arch", item_type: "Varchar63" },
+                { name: "family", item_type: "Varchar63" },
+                { name: "os", item_type: "Varchar63" },
+            ]
+        },
+        {
+            name: "Cpu",
+            fields: [
+                { name: "name", item_type: "Varchar63" },
+                {
+                    name: "core_count",
+                    value: {
+                        type: "unsigned",
+                        bits: 32
+                    }
+                }
+            ]
+        },
+        {
+            name: "Project",
+            fields: [
+                { name: "app_name", item_type: "Varchar63" },
+                { name: "name", item_type: "Varchar63" },
+                { name: "version", item_type: "Varchar63" },
+                { name: "target", item_type: "Target" },
+                { name: "cpu", item_type: "Cpu", optional: true },
+                {
+                    name: "cmd_line",
+                    value: {
+                        type: "string",
+                        max_len: 255
+                    }
+                }
+            ]
+        }
+    ]
+}

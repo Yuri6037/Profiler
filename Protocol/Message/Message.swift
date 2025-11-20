@@ -23,24 +23,164 @@
 
 import Foundation
 import NIO
+import BP3DProto
 
-public enum MessageType {
-    case serverConfig(MessageServerConfig)
-    case project(MessageProject)
-    case spanAlloc(MessageSpanAlloc)
-    case spanParent(MessageSpanParent)
-    case spanFollows(MessageSpanFollows)
-    case spanEvent(MessageSpanEvent)
-    case spanUpdate(MessageSpanUpdate)
-    case spanDataset(MessageSpanDataset)
+public typealias MsgProject = MessageProject<ByteBuffer>;
+public typealias MsgProfilerSection = ProfilerSection<ByteBuffer>;
+public typealias MsgEventLog = EventLog<ByteBuffer>;
+public typealias MsgProfilerSectionUpdate = ProfilerSectionUpdate<ByteBuffer>;
+public typealias MsgProfilerDataset = ProfilerDataset<ByteBuffer>;
+public typealias MsgServerConfig = ServerConfig<ByteBuffer>;
+public typealias MsgSpanCallsite = SpanCallsite<ByteBuffer>;
+public typealias MsgSpanEnter = SpanEnter<ByteBuffer>;
+public typealias MsgSpanExit = SpanExit<ByteBuffer>;
+public typealias MsgSpanRecord = SpanRecord<ByteBuffer>;
+public typealias MsgClientRecord = ClientRecord<BP3DProto.DataBuffer>;
+public typealias MsgClientConfig = ClientConfig<BP3DProto.DataBuffer>;
+
+public enum Message {
+    case project(MsgProject)
+    case profilerSectionRegister(MsgProfilerSection)
+    case event(MsgEventLog)
+    case profilerSectionUpdate(MsgProfilerSectionUpdate)
+    case profilerDataset(MsgProfilerDataset)
+    case serverConfig(MsgServerConfig)
+    case spanCallsiteRegister(MsgSpanCallsite)
+    case spanEnter(MsgSpanEnter)
+    case spanExit(MsgSpanExit)
+    case spanRecord(MsgSpanRecord)
 }
 
-public protocol Message {
-    static func read(buffer: inout ByteBuffer) throws -> Self
-
-    func getType() -> MessageType
+protocol MsgFactory {
+    static func fromBytes(_ bytes: ByteBuffer) throws -> BP3DProto.Message<any ToMessage>
 }
 
-public protocol Writable {
-    func write(buffer: inout ByteBuffer)
+struct MsgWrapper<M: ToMessage>: MsgFactory where M: BP3DProto.FromBytes, M.Buffer == ByteBuffer, M.Output == M {
+    public static func fromBytes(_ bytes: ByteBuffer) throws -> BP3DProto.Message<any ToMessage> {
+        let data = try M.from(bytes: bytes)
+        return .init(size: data.size, data: data.data)
+    }
+}
+
+public protocol ToMessage {
+    func toMessage() -> Message;
+}
+
+extension MsgProject: ToMessage {
+    public func toMessage() -> Message {
+        .project(self)
+    }
+}
+
+extension MsgProfilerSection: ToMessage {
+    public func toMessage() -> Message {
+        .profilerSectionRegister(self)
+    }
+}
+
+extension MsgEventLog: ToMessage {
+    public func toMessage() -> Message {
+        .event(self)
+    }
+}
+
+extension MsgProfilerSectionUpdate: ToMessage {
+    public func toMessage() -> Message {
+        .profilerSectionUpdate(self)
+    }
+}
+
+extension MsgProfilerDataset: ToMessage {
+    public func toMessage() -> Message {
+        .profilerDataset(self)
+    }
+}
+
+extension MsgServerConfig: ToMessage {
+    public func toMessage() -> Message {
+        .serverConfig(self)
+    }
+}
+
+extension MsgSpanCallsite: ToMessage {
+    public func toMessage() -> Message {
+        .spanCallsiteRegister(self)
+    }
+}
+
+extension MsgSpanEnter: ToMessage {
+    public func toMessage() -> Message {
+        .spanEnter(self)
+    }
+}
+
+extension MsgSpanExit: ToMessage {
+    public func toMessage() -> Message {
+        .spanExit(self)
+    }
+}
+
+extension MsgSpanRecord: ToMessage {
+    public func toMessage() -> Message {
+        .spanRecord(self)
+    }
+}
+
+protocol Writable {
+    func write(buffer: inout ByteBuffer) throws
+}
+
+extension MsgClientRecord : Writable {
+    public func write(buffer: inout ByteBuffer) throws {
+        var buf = BP3DProto.DataBuffer(size: SIZE_CLIENT_RECORD);
+        try ClientRecord.write(input: self, to: &buf);
+        buffer.writeBytes(buf.toData());
+    }
+}
+
+extension MsgClientConfig : Writable {
+    public func write(buffer: inout ByteBuffer) throws {
+        var buf = BP3DProto.DataBuffer(size: SIZE_CLIENT_RECORD);
+        try ClientConfig.write(input: self, to: &buf);
+        buffer.writeBytes(buf.toData());
+    }
+}
+
+extension CommonField {
+    public func toString() -> String {
+        "\(self.name)=\(self.value.toString())"
+    }
+}
+
+extension CommonValue {
+    public func toString() -> String {
+        switch self {
+        case .null:
+            return "null"
+        case .string(let v):
+            return v.data
+        case .int8(let v):
+            return v.data.formatted()
+        case .int16(let v):
+            return v.data.formatted()
+        case .int32(let v):
+            return v.data.formatted()
+        case .int64(let v):
+            return v.data.formatted()
+        case .uInt8(let v):
+            return v.data.formatted()
+        case .uInt16(let v):
+            return v.data.formatted()
+        case .uInt32(let v):
+            return v.data.formatted()
+        case .uInt64(let v):
+            return v.data.formatted()
+        case .float(let v):
+            return v.data.formatted()
+        case .double(let v):
+            return v.data.formatted()
+        case .bool(let v):
+            return v.data ? "true" : "false"
+        }
+    }
 }

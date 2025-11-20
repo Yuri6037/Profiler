@@ -1,87 +1,98 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22758" systemVersion="23F79" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
-    <entity name="Cpu" representedClassName="Cpu" syncable="YES" codeGenerationType="class">
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24411" systemVersion="25B78" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="Cpu1" representedClassName="Cpu1" syncable="YES" codeGenerationType="class">
         <attribute name="coreCount" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="name" attributeType="String" defaultValueString=""/>
-        <relationship name="projects" toMany="YES" deletionRule="Nullify" destinationEntity="Project" inverseName="cpu" inverseEntity="Project"/>
+        <relationship name="projects" toMany="YES" deletionRule="Nullify" destinationEntity="Project1" inverseName="cpu" inverseEntity="Project1"/>
         <fetchIndex name="GetExisting">
             <fetchIndexElement property="coreCount" type="Binary" order="ascending"/>
             <fetchIndexElement property="name" type="Binary" order="ascending"/>
         </fetchIndex>
     </entity>
-    <entity name="Event" representedClassName="Event" syncable="YES" codeGenerationType="class">
+    <entity name="Event1" representedClassName="Event1" syncable="YES" codeGenerationType="class">
         <attribute name="level" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="message" attributeType="String" defaultValueString=""/>
         <attribute name="module" attributeType="String"/>
         <attribute name="order" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="target" attributeType="String"/>
         <attribute name="timestamp" attributeType="Date" usesScalarValueType="NO"/>
-        <relationship name="node" maxCount="1" deletionRule="Nullify" destinationEntity="Node" inverseName="events" inverseEntity="Node"/>
-        <relationship name="variables" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Variable" inverseName="event" inverseEntity="Variable"/>
+        <relationship name="project" maxCount="1" deletionRule="Nullify" destinationEntity="Project1" inverseName="events" inverseEntity="Project1"/>
+        <relationship name="variables" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Variable1" inverseName="event" inverseEntity="Variable1"/>
     </entity>
-    <entity name="Node" representedClassName="Node" syncable="YES" codeGenerationType="class">
-        <attribute name="averageTime" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="maxTime" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="minTime" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="order" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="path" attributeType="String" defaultValueString=""/>
-        <relationship name="datasets" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="ProfilerDataset" inverseName="node" inverseEntity="ProfilerDataset"/>
-        <relationship name="events" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Event" inverseName="node" inverseEntity="Event"/>
-        <relationship name="metadata" optional="YES" maxCount="1" deletionRule="Cascade" destinationEntity="NodeMetadata" inverseName="nodes" inverseEntity="NodeMetadata"/>
-        <relationship name="project" maxCount="1" deletionRule="Nullify" destinationEntity="Project" inverseName="nodes" inverseEntity="Project"/>
-        <fetchIndex name="GetExisting">
-            <fetchIndexElement property="order" type="Binary" order="ascending"/>
-        </fetchIndex>
-    </entity>
-    <entity name="NodeMetadata" representedClassName="NodeMetadata" syncable="YES" codeGenerationType="class">
+    <entity name="Metadata1" representedClassName="Metadata1" syncable="YES" codeGenerationType="class">
         <attribute name="file" optional="YES" attributeType="String"/>
-        <attribute name="level" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="line" attributeType="Integer 32" defaultValueString="-1" usesScalarValueType="YES"/>
         <attribute name="modulePath" optional="YES" attributeType="String"/>
         <attribute name="name" attributeType="String" defaultValueString=""/>
         <attribute name="target" attributeType="String" defaultValueString=""/>
-        <relationship name="nodes" toMany="YES" deletionRule="Nullify" destinationEntity="Node" inverseName="metadata" inverseEntity="Node"/>
+        <relationship name="sections" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="ProfilerSection1" inverseName="metadata" inverseEntity="ProfilerSection1"/>
     </entity>
-    <entity name="ProfilerDataset" representedClassName="ProfilerDataset" syncable="YES" codeGenerationType="class">
+    <entity name="ProfilerDataset1" representedClassName="ProfilerDataset1" syncable="YES" codeGenerationType="class">
+        <attribute name="name" optional="YES" attributeType="String"/>
+        <attribute name="timestamp" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="nodes" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="ProfilerNode1" inverseName="dataset" inverseEntity="ProfilerNode1"/>
+        <relationship name="project" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Project1" inverseName="datasets" inverseEntity="Project1"/>
+        <relationship name="records" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="ProfilerRecord1" inverseName="dataset" inverseEntity="ProfilerRecord1"/>
+    </entity>
+    <entity name="ProfilerNode1" representedClassName="ProfilerNode1" syncable="YES" codeGenerationType="class">
         <attribute name="averageTime" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="maxTime" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="medianTime" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="minTime" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="timestamp" attributeType="Date" usesScalarValueType="NO"/>
-        <relationship name="node" maxCount="1" deletionRule="Nullify" destinationEntity="Node" inverseName="datasets" inverseEntity="Node"/>
-        <relationship name="records" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="ProfilerRecord" inverseName="dataset" inverseEntity="ProfilerRecord"/>
+        <relationship name="dataset" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="ProfilerDataset1" inverseName="nodes" inverseEntity="ProfilerDataset1"/>
+        <relationship name="records" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="ProfilerRecord1" inverseName="node" inverseEntity="ProfilerRecord1"/>
+        <relationship name="section" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="ProfilerSection1" inverseName="nodes" inverseEntity="ProfilerSection1"/>
     </entity>
-    <entity name="ProfilerRecord" representedClassName="ProfilerRecord" syncable="YES" codeGenerationType="class">
+    <entity name="ProfilerRecord1" representedClassName="ProfilerRecord1" syncable="YES" codeGenerationType="class">
+        <attribute name="end" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="message" optional="YES" attributeType="String"/>
         <attribute name="order" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="start" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="time" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
-        <relationship name="dataset" maxCount="1" deletionRule="Nullify" destinationEntity="ProfilerDataset" inverseName="records" inverseEntity="ProfilerDataset"/>
-        <relationship name="variables" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Variable" inverseName="record" inverseEntity="Variable"/>
+        <relationship name="dataset" maxCount="1" deletionRule="Nullify" destinationEntity="ProfilerDataset1" inverseName="records" inverseEntity="ProfilerDataset1"/>
+        <relationship name="node" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="ProfilerNode1" inverseName="records" inverseEntity="ProfilerNode1"/>
+        <relationship name="variables" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Variable1" inverseName="record" inverseEntity="Variable1"/>
     </entity>
-    <entity name="Project" representedClassName="Project" syncable="YES" codeGenerationType="class">
+    <entity name="ProfilerSection1" representedClassName="ProfilerSection1" syncable="YES" codeGenerationType="class">
+        <attribute name="averageTime" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="level" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="maxTime" attributeType="Integer 64" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="minTime" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="order" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="path" attributeType="String"/>
+        <relationship name="metadata" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Metadata1" inverseName="sections" inverseEntity="Metadata1"/>
+        <relationship name="nodes" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="ProfilerNode1" inverseName="section" inverseEntity="ProfilerNode1"/>
+        <relationship name="project" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Project1" inverseName="sections" inverseEntity="Project1"/>
+        <fetchIndex name="GetExisting">
+            <fetchIndexElement property="order" type="Binary" order="ascending"/>
+        </fetchIndex>
+    </entity>
+    <entity name="Project1" representedClassName="Project1" syncable="YES" codeGenerationType="class">
         <attribute name="appName" attributeType="String" defaultValueString="Unknown"/>
         <attribute name="commandLine" optional="YES" attributeType="String"/>
         <attribute name="name" attributeType="String" defaultValueString=""/>
         <attribute name="timestamp" attributeType="Date" defaultDateTimeInterval="690046200" usesScalarValueType="NO"/>
         <attribute name="version" optional="YES" attributeType="String"/>
-        <relationship name="cpu" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Cpu" inverseName="projects" inverseEntity="Cpu"/>
-        <relationship name="nodes" optional="YES" toMany="YES" deletionRule="Cascade" ordered="YES" destinationEntity="Node" inverseName="project" inverseEntity="Node"/>
-        <relationship name="target" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Target" inverseName="projects" inverseEntity="Target"/>
+        <relationship name="cpu" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Cpu1" inverseName="projects" inverseEntity="Cpu1"/>
+        <relationship name="datasets" optional="YES" toMany="YES" deletionRule="Cascade" ordered="YES" destinationEntity="ProfilerDataset1" inverseName="project" inverseEntity="ProfilerDataset1"/>
+        <relationship name="events" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Event1" inverseName="project" inverseEntity="Event1"/>
+        <relationship name="sections" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="ProfilerSection1" inverseName="project" inverseEntity="ProfilerSection1"/>
+        <relationship name="target" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Target1" inverseName="projects" inverseEntity="Target1"/>
     </entity>
-    <entity name="Target" representedClassName="Target" syncable="YES" codeGenerationType="class">
+    <entity name="Target1" representedClassName="Target1" syncable="YES" codeGenerationType="class">
         <attribute name="arch" attributeType="String" defaultValueString=""/>
         <attribute name="family" attributeType="String" defaultValueString=""/>
         <attribute name="os" attributeType="String" defaultValueString=""/>
-        <relationship name="projects" toMany="YES" deletionRule="Nullify" destinationEntity="Project" inverseName="target" inverseEntity="Project"/>
+        <relationship name="projects" toMany="YES" deletionRule="Nullify" destinationEntity="Project1" inverseName="target" inverseEntity="Project1"/>
         <fetchIndex name="GetExisting">
             <fetchIndexElement property="os" type="Binary" order="ascending"/>
             <fetchIndexElement property="family" type="Binary" order="ascending"/>
             <fetchIndexElement property="arch" type="Binary" order="ascending"/>
         </fetchIndex>
     </entity>
-    <entity name="Variable" representedClassName="Variable" syncable="YES" codeGenerationType="class">
+    <entity name="Variable1" representedClassName="Variable1" syncable="YES" codeGenerationType="class">
         <attribute name="data" attributeType="String" defaultValueString=""/>
-        <relationship name="event" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Event" inverseName="variables" inverseEntity="Event"/>
-        <relationship name="record" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="ProfilerRecord" inverseName="variables" inverseEntity="ProfilerRecord"/>
+        <relationship name="event" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Event1" inverseName="variables" inverseEntity="Event1"/>
+        <relationship name="record" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="ProfilerRecord1" inverseName="variables" inverseEntity="ProfilerRecord1"/>
     </entity>
 </model>

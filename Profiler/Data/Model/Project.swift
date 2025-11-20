@@ -24,31 +24,32 @@
 import CoreData
 import Foundation
 
-extension Target {
+extension Target1 {
     var wArch: String { arch! }
     var wFamily: String { family! }
     var wOs: String { os! }
 }
 
-extension Cpu {
+extension Cpu1 {
     var wName: String { name! }
     var wCoreCount: Int32 { coreCount }
 }
 
-extension Project {
+extension Project1 {
     var wAppName: String { appName! }
     var wName: String { name! }
     var wCommandLine: String? { commandLine }
     var wTimestamp: Date { timestamp! }
-    var wNodes: [Node] { (nodes?.array ?? []) as! [Node] }
+    var wDatasets: [ProfilerDataset1] { (datasets?.array ?? []) as! [ProfilerDataset1] }
+    var wSections: [ProfilerSection1] { (sections?.array ?? []) as! [ProfilerSection1] }
     var wVersion: String? { version }
-    var wCpu: Cpu? { cpu }
-    var wTarget: Target? { target }
+    var wCpu: Cpu1? { cpu }
+    var wTarget: Target1? { target }
 }
 
-extension Target: SampleData {
+extension Target1: SampleData {
     static func newSample(context: NSManagedObjectContext) -> Self {
-        let target = Target(context: context)
+        let target = Target1(context: context)
         target.os = "macOS"
         target.family = "unix"
         target.arch = "aarch64"
@@ -56,22 +57,22 @@ extension Target: SampleData {
     }
 }
 
-extension Cpu: SampleData {
+extension Cpu1: SampleData {
     static func newSample(context: NSManagedObjectContext) -> Self {
-        let cpu = Cpu(context: context)
+        let cpu = Cpu1(context: context)
         cpu.coreCount = 10
         cpu.name = "Apple M1 Max"
         return cpu as! Self // WTF!?
     }
 }
 
-extension Project: SampleData {
+extension Project1: SampleData {
     static func newSample(context: NSManagedObjectContext) -> Self {
-        let project = Project(context: context)
+        let project = Project1(context: context)
         project.name = "Test"
         project.timestamp = Date()
-        project.cpu = Cpu.newSample(context: context)
-        project.target = Target.newSample(context: context)
+        project.cpu = Cpu1.newSample(context: context)
+        project.target = Target1.newSample(context: context)
         return project as! Self // WTF!?
     }
 }

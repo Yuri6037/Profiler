@@ -51,21 +51,27 @@ struct ConnectionStatus: View {
             }
             if adaptor.isRecording {
                 Button("Stop") {
-                    adaptor.send(record: MessageClientRecord(maxRows: 0, enable: false))
+                    let msg = MsgClientRecord()
+                    msg.setMaxRows(0).setEnable(false)
+                    adaptor.send(record: msg)
                 }
             } else {
                 if width > 150 {
                     HStack {
                         IntPicker(min: 1, max: Int(adaptor.config?.maxRows ?? 200), value: $rows)
                         Button("Start") {
-                            adaptor.send(record: MessageClientRecord(maxRows: UInt32(rows), enable: true))
+                            let msg = MsgClientRecord()
+                            msg.setMaxRows(UInt32(rows)).setEnable(true)
+                            adaptor.send(record: msg)
                         }
                     }
                 } else {
                     VStack {
                         IntPicker(min: 1, max: Int(adaptor.config?.maxRows ?? 200), value: $rows)
                         Button("Start") {
-                            adaptor.send(record: MessageClientRecord(maxRows: UInt32(rows), enable: true))
+                            let msg = MsgClientRecord()
+                            msg.setMaxRows(UInt32(rows)).setEnable(true)
+                            adaptor.send(record: msg)
                         }
                     }
                 }

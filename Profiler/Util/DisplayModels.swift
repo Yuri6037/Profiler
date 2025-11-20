@@ -31,7 +31,7 @@ struct DisplayProfilerRecord: Identifiable {
     let message: String
     let variables: String
 
-    init(fromModel model: ProfilerRecord) {
+    init(fromModel model: ProfilerRecord1) {
         time = model.wTime.formatted()
         message = model.wMessage ?? "No message specified"
         variables = model.wVariables.map { item in item.data ?? "" }.joined(separator: ", ")
@@ -50,7 +50,7 @@ struct DisplaySpanEvent: Identifiable {
     let color: Color;
     let systemImage: String;
 
-    init(fromModel model: Event) {
+    init(fromModel model: Event1) {
         timestamp = model.wTimestamp.formatted()
         variables = model.wVariables.map { item in item.data ?? "" }.joined(separator: ", ")
         message = model.wMessage
@@ -60,7 +60,7 @@ struct DisplaySpanEvent: Identifiable {
         target = model.wTarget
         module = model.wModule
         switch (model.wLevel) {
-        case .warning:
+        case .warn:
             systemImage = "exclamationmark.triangle.fill"
             break;
         case .error:
@@ -75,25 +75,37 @@ struct DisplaySpanEvent: Identifiable {
 
 struct DisplayDataset: Identifiable {
     let id: UUID
-    let path: String
+    let name: String
     let timestamp: String
+    let nodes: [DisplayNode]
+
+    init(fromModel model: ProfilerDataset1) {
+        id = UUID()
+        timestamp = model.wTimestamp.formatted()
+        name = model.wName
+        nodes = model.wNodes.map { DisplayNode(fromModel: $0) }
+    }
+}
+
+struct DisplayNode: Identifiable {
+    let id: UUID
+    let path: String
     let average: String
     let median: String
     let min: String
     let max: String
 
-    init(fromModel model: ProfilerDataset) {
+    init(fromModel model: ProfilerNode1) {
         id = UUID()
-        timestamp = model.wTimestamp.formatted()
-        average = model.wAverageTime.formatted()
-        median = model.wMedianTime.formatted()
+        self.average = model.wAverageTime.formatted()
+        self.median = model.wMedianTime.formatted()
         self.min = model.wMinTime.formatted()
         self.max = model.wMaxTime.formatted()
-        path = model.wNode.wPath
+        self.path = model.wSection.wPath
     }
 }
 
-extension Level {
+extension EventLevel {
     var color: Color {
         switch self {
         case .trace:
@@ -102,10 +114,27 @@ extension Level {
             return .accentColor
         case .info:
             return .green
-        case .warning:
+        case .warn:
             return .yellow
         case .error:
             return .red
+        default:
+            return .black
+        }
+    }
+}
+
+extension ProfilerLevel {
+    var color: Color? {
+        switch self {
+        case .event:
+            return .cyan
+        case .periodic:
+            return .yellow
+        case .critical:
+            return .red
+        default:
+            return nil
         }
     }
 }

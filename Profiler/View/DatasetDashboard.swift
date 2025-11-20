@@ -30,26 +30,39 @@ struct DatasetDashboard: View {
     let checked: Bool
 
     var body: some View {
-        GroupBox(label: Label(dataset.path + " - " + dataset.timestamp, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")) {
-            HStack {
-                Text("Average Time").bold()
-                Spacer()
-                Text(dataset.average)
-            }
-            HStack {
-                Text("Min Time").bold()
-                Spacer()
-                Text(dataset.min)
-            }
-            HStack {
-                Text("Max Time").bold()
-                Spacer()
-                Text(dataset.max)
-            }
-            HStack {
-                Text("Median Time").bold()
-                Spacer()
-                Text(dataset.median)
+        GroupBox(label: Label(dataset.name + " - " + dataset.timestamp, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")) {
+            ForEach(dataset.nodes) { item in
+                HStack {
+                    Text("Path").bold()
+                    Spacer()
+                    Text(item.path)
+                }
+                HStack {
+                    VStack {
+                        HStack {
+                            Text("Average Time").bold()
+                            Spacer()
+                            Text(item.average)
+                        }
+                        HStack {
+                            Text("Median Time").bold()
+                            Spacer()
+                            Text(item.median)
+                        }
+                    }
+                    VStack {
+                        HStack {
+                            Text("Min Time").bold()
+                            Spacer()
+                            Text(item.min)
+                        }
+                        HStack {
+                            Text("Max Time").bold()
+                            Spacer()
+                            Text(item.max)
+                        }
+                    }
+                }
             }
         }
         .onTapGesture {
