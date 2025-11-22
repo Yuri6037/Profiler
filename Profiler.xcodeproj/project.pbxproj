@@ -25,7 +25,6 @@
 		DA1AB3D12A862A90008DBB2D /* NodeFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3C32A862A90008DBB2D /* NodeFilters.swift */; };
 		DA1AB3D62A862A90008DBB2D /* SpanEventTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3C82A862A90008DBB2D /* SpanEventTable.swift */; };
 		DA1AB3D72A862A90008DBB2D /* DisplayModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3CA2A862A90008DBB2D /* DisplayModels.swift */; };
-		DA1AB3D92A862A90008DBB2D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3CC2A862A90008DBB2D /* ContentView.swift */; };
 		DA1AB3DD2A862B87008DBB2D /* ErrorHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3DC2A862B87008DBB2D /* ErrorHandler.swift */; };
 		DA1AB3DF2A862D6B008DBB2D /* Hacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3DE2A862D6B008DBB2D /* Hacks.swift */; };
 		DA2A7EB92A8534AA009B454D /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2A7EB82A8534AA009B454D /* Project.swift */; };
@@ -179,7 +178,6 @@
 		DA1AB3C32A862A90008DBB2D /* NodeFilters.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NodeFilters.swift; sourceTree = "<group>"; };
 		DA1AB3C82A862A90008DBB2D /* SpanEventTable.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SpanEventTable.swift; sourceTree = "<group>"; };
 		DA1AB3CA2A862A90008DBB2D /* DisplayModels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DisplayModels.swift; sourceTree = "<group>"; };
-		DA1AB3CC2A862A90008DBB2D /* ContentView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		DA1AB3DC2A862B87008DBB2D /* ErrorHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ErrorHandler.swift; sourceTree = "<group>"; };
 		DA1AB3DE2A862D6B008DBB2D /* Hacks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Hacks.swift; sourceTree = "<group>"; };
 		DA2A7EB82A8534AA009B454D /* Project.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Project.swift; sourceTree = "<group>"; };
@@ -263,6 +261,7 @@
 		DAF33E072ED1C34D00617AD1 /* Profiler */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Profiler; sourceTree = "<group>"; };
 		DAF33E082ED1C3D000617AD1 /* Util */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Util; sourceTree = "<group>"; };
 		DAF33E092ED1C42800617AD1 /* Project */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Project; sourceTree = "<group>"; };
+		DAF33E262ED1CB9700617AD1 /* Main */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Main; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -408,11 +407,11 @@
 		DA1AB3C02A862A90008DBB2D /* View */ = {
 			isa = PBXGroup;
 			children = (
+				DAF33E262ED1CB9700617AD1 /* Main */,
 				DAF33E092ED1C42800617AD1 /* Project */,
 				DAF33E082ED1C3D000617AD1 /* Util */,
 				DAF33E072ED1C34D00617AD1 /* Profiler */,
 				DA1AB3C82A862A90008DBB2D /* SpanEventTable.swift */,
-				DA1AB3CC2A862A90008DBB2D /* ContentView.swift */,
 				DA5A3AA72A8912A1000375A2 /* ClientConfig.swift */,
 				DAC183422A8F9C13002B496F /* SettingsView.swift */,
 				DA8CC1FE2A9FE893009C668B /* ConnectionStatus.swift */,
@@ -650,6 +649,7 @@
 				DAF33E072ED1C34D00617AD1 /* Profiler */,
 				DAF33E082ED1C3D000617AD1 /* Util */,
 				DAF33E092ED1C42800617AD1 /* Project */,
+				DAF33E262ED1CB9700617AD1 /* Main */,
 			);
 			name = Profiler;
 			packageProductDependencies = (
@@ -863,7 +863,6 @@
 				DA1AB3D72A862A90008DBB2D /* DisplayModels.swift in Sources */,
 				DAC183412A8ECA4D002B496F /* IOSShim.swift in Sources */,
 				DA2A7EBB2A85357A009B454D /* Profiler.swift in Sources */,
-				DA1AB3D92A862A90008DBB2D /* ContentView.swift in Sources */,
 				DA5A3AA62A88CF9B000375A2 /* NetworkAdaptor.swift in Sources */,
 				DA66852E2A8FFA32000913A1 /* Settings.swift in Sources */,
 				DAF33E042ECBCE3F00617AD1 /* Event.swift in Sources */,
