@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 60;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -22,18 +22,10 @@
 		DA17E83B2A12BACA00554B8A /* Protocol.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DA17E8272A12BACA00554B8A /* Protocol.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		DA17E8442A12BADD00554B8A /* NetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA17E8432A12BADD00554B8A /* NetManager.swift */; };
 		DA17E8462A12BAE600554B8A /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA17E8452A12BAE600554B8A /* Constants.swift */; };
-		DA1AB3D02A862A90008DBB2D /* LineChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3C22A862A90008DBB2D /* LineChart.swift */; };
 		DA1AB3D12A862A90008DBB2D /* NodeFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3C32A862A90008DBB2D /* NodeFilters.swift */; };
-		DA1AB3D22A862A90008DBB2D /* ProjectDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3C42A862A90008DBB2D /* ProjectDetails.swift */; };
-		DA1AB3D32A862A90008DBB2D /* SpanNodeDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3C52A862A90008DBB2D /* SpanNodeDetails.swift */; };
-		DA1AB3D42A862A90008DBB2D /* ProfilerRecordTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3C62A862A90008DBB2D /* ProfilerRecordTable.swift */; };
-		DA1AB3D52A862A90008DBB2D /* SpanNodeInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3C72A862A90008DBB2D /* SpanNodeInfo.swift */; };
 		DA1AB3D62A862A90008DBB2D /* SpanEventTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3C82A862A90008DBB2D /* SpanEventTable.swift */; };
 		DA1AB3D72A862A90008DBB2D /* DisplayModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3CA2A862A90008DBB2D /* DisplayModels.swift */; };
-		DA1AB3D82A862A90008DBB2D /* ToolButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3CB2A862A90008DBB2D /* ToolButton.swift */; };
 		DA1AB3D92A862A90008DBB2D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3CC2A862A90008DBB2D /* ContentView.swift */; };
-		DA1AB3DA2A862A90008DBB2D /* ProjectLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3CD2A862A90008DBB2D /* ProjectLink.swift */; };
-		DA1AB3DB2A862A90008DBB2D /* ProjectInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3CE2A862A90008DBB2D /* ProjectInfo.swift */; };
 		DA1AB3DD2A862B87008DBB2D /* ErrorHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3DC2A862B87008DBB2D /* ErrorHandler.swift */; };
 		DA1AB3DF2A862D6B008DBB2D /* Hacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1AB3DE2A862D6B008DBB2D /* Hacks.swift */; };
 		DA2A7EB92A8534AA009B454D /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2A7EB82A8534AA009B454D /* Project.swift */; };
@@ -44,10 +36,8 @@
 		DA5A3AA62A88CF9B000375A2 /* NetworkAdaptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA5A3AA52A88CF9B000375A2 /* NetworkAdaptor.swift */; };
 		DA5A3AA82A8912A1000375A2 /* ClientConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA5A3AA72A8912A1000375A2 /* ClientConfig.swift */; };
 		DA5A3AAA2A89159B000375A2 /* BoundedFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA5A3AA92A89159B000375A2 /* BoundedFormatter.swift */; };
-		DA5A3AAC2A89165F000375A2 /* IntPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA5A3AAB2A89165F000375A2 /* IntPicker.swift */; };
 		DA66852E2A8FFA32000913A1 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA66852D2A8FFA32000913A1 /* Settings.swift */; };
 		DA6685302A90A63A000913A1 /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = DA66852F2A90A63A000913A1 /* Settings.bundle */; };
-		DA6685342A90FE7B000913A1 /* DatasetDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA6685332A90FE7B000913A1 /* DatasetDashboard.swift */; };
 		DA837CFA2A14076300B91BCE /* NIO in Frameworks */ = {isa = PBXBuildFile; productRef = DA837CF92A14076300B91BCE /* NIO */; };
 		DA837CFC2A140AA500B91BCE /* Decoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA837CFB2A140AA500B91BCE /* Decoder.swift */; };
 		DA837D122A15897F00B91BCE /* Message.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA837D112A15897F00B91BCE /* Message.swift */; };
@@ -58,7 +48,6 @@
 		DA8CC1FF2A9FE893009C668B /* ConnectionStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8CC1FE2A9FE893009C668B /* ConnectionStatus.swift */; };
 		DA8CC2012AA3DDBE009C668B /* Progress.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8CC2002AA3DDBE009C668B /* Progress.swift */; };
 		DA8CC20C2AA91451009C668B /* Files.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8CC20B2AA91451009C668B /* Files.swift */; };
-		DA8CC20E2AACB66F009C668B /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8CC20D2AACB66F009C668B /* DocumentPicker.swift */; };
 		DA8CC2122AAD1953009C668B /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8CC2112AAD1953009C668B /* Utils.swift */; };
 		DA8CC2152AAD19D6009C668B /* UIGlue.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8CC2142AAD19D6009C668B /* UIGlue.swift */; };
 		DA8CC2172AADBDF5009C668B /* AppGlobals.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8CC2162AADBDF5009C668B /* AppGlobals.swift */; };
@@ -114,7 +103,6 @@
 		DAF33E042ECBCE3F00617AD1 /* Event.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF33E032ECBCE3F00617AD1 /* Event.swift */; };
 		DAF33E062ECBD93A00617AD1 /* Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF33E052ECBD93A00617AD1 /* Metadata.swift */; };
 		DAF3D3B92AFC3475004311BD /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DAF3D3B82AFC3475004311BD /* Metal.framework */; };
-		DAFD445C2A8D1B4C008F99D2 /* ProjectOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAFD445B2A8D1B4C008F99D2 /* ProjectOverview.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -188,18 +176,10 @@
 		DA17E8352A12BACA00554B8A /* ProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolTests.swift; sourceTree = "<group>"; };
 		DA17E8432A12BADD00554B8A /* NetManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetManager.swift; sourceTree = "<group>"; };
 		DA17E8452A12BAE600554B8A /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
-		DA1AB3C22A862A90008DBB2D /* LineChart.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LineChart.swift; sourceTree = "<group>"; };
 		DA1AB3C32A862A90008DBB2D /* NodeFilters.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NodeFilters.swift; sourceTree = "<group>"; };
-		DA1AB3C42A862A90008DBB2D /* ProjectDetails.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProjectDetails.swift; sourceTree = "<group>"; };
-		DA1AB3C52A862A90008DBB2D /* SpanNodeDetails.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SpanNodeDetails.swift; sourceTree = "<group>"; };
-		DA1AB3C62A862A90008DBB2D /* ProfilerRecordTable.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProfilerRecordTable.swift; sourceTree = "<group>"; };
-		DA1AB3C72A862A90008DBB2D /* SpanNodeInfo.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SpanNodeInfo.swift; sourceTree = "<group>"; };
 		DA1AB3C82A862A90008DBB2D /* SpanEventTable.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SpanEventTable.swift; sourceTree = "<group>"; };
 		DA1AB3CA2A862A90008DBB2D /* DisplayModels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DisplayModels.swift; sourceTree = "<group>"; };
-		DA1AB3CB2A862A90008DBB2D /* ToolButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ToolButton.swift; sourceTree = "<group>"; };
 		DA1AB3CC2A862A90008DBB2D /* ContentView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		DA1AB3CD2A862A90008DBB2D /* ProjectLink.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProjectLink.swift; sourceTree = "<group>"; };
-		DA1AB3CE2A862A90008DBB2D /* ProjectInfo.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProjectInfo.swift; sourceTree = "<group>"; };
 		DA1AB3DC2A862B87008DBB2D /* ErrorHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ErrorHandler.swift; sourceTree = "<group>"; };
 		DA1AB3DE2A862D6B008DBB2D /* Hacks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Hacks.swift; sourceTree = "<group>"; };
 		DA2A7EB82A8534AA009B454D /* Project.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Project.swift; sourceTree = "<group>"; };
@@ -210,10 +190,8 @@
 		DA5A3AA52A88CF9B000375A2 /* NetworkAdaptor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkAdaptor.swift; sourceTree = "<group>"; };
 		DA5A3AA72A8912A1000375A2 /* ClientConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClientConfig.swift; sourceTree = "<group>"; };
 		DA5A3AA92A89159B000375A2 /* BoundedFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoundedFormatter.swift; sourceTree = "<group>"; };
-		DA5A3AAB2A89165F000375A2 /* IntPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntPicker.swift; sourceTree = "<group>"; };
 		DA66852D2A8FFA32000913A1 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		DA66852F2A90A63A000913A1 /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = Settings.bundle; sourceTree = "<group>"; };
-		DA6685332A90FE7B000913A1 /* DatasetDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatasetDashboard.swift; sourceTree = "<group>"; };
 		DA837CFB2A140AA500B91BCE /* Decoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Decoder.swift; sourceTree = "<group>"; };
 		DA837D112A15897F00B91BCE /* Message.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
 		DA837D132A162AE100B91BCE /* MessageRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageRegistry.swift; sourceTree = "<group>"; };
@@ -224,7 +202,6 @@
 		DA8CC2002AA3DDBE009C668B /* Progress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Progress.swift; sourceTree = "<group>"; };
 		DA8CC20A2AA7C98D009C668B /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 		DA8CC20B2AA91451009C668B /* Files.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Files.swift; sourceTree = "<group>"; };
-		DA8CC20D2AACB66F009C668B /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
 		DA8CC20F2AACB847009C668B /* format.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = format.sh; sourceTree = "<group>"; };
 		DA8CC2112AAD1953009C668B /* Utils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utils.swift; sourceTree = "<group>"; };
 		DA8CC2142AAD19D6009C668B /* UIGlue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIGlue.swift; sourceTree = "<group>"; };
@@ -280,8 +257,13 @@
 		DAF33E032ECBCE3F00617AD1 /* Event.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Event.swift; sourceTree = "<group>"; };
 		DAF33E052ECBD93A00617AD1 /* Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Metadata.swift; sourceTree = "<group>"; };
 		DAF3D3B82AFC3475004311BD /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS17.0.sdk/System/Library/Frameworks/Metal.framework; sourceTree = DEVELOPER_DIR; };
-		DAFD445B2A8D1B4C008F99D2 /* ProjectOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectOverview.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		DAF33E072ED1C34D00617AD1 /* Profiler */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Profiler; sourceTree = "<group>"; };
+		DAF33E082ED1C3D000617AD1 /* Util */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Util; sourceTree = "<group>"; };
+		DAF33E092ED1C42800617AD1 /* Project */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Project; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		DA17E7E92A12B84300554B8A /* Frameworks */ = {
@@ -426,23 +408,14 @@
 		DA1AB3C02A862A90008DBB2D /* View */ = {
 			isa = PBXGroup;
 			children = (
-				DA1AB3C22A862A90008DBB2D /* LineChart.swift */,
-				DA1AB3C42A862A90008DBB2D /* ProjectDetails.swift */,
-				DA1AB3C52A862A90008DBB2D /* SpanNodeDetails.swift */,
-				DA1AB3C62A862A90008DBB2D /* ProfilerRecordTable.swift */,
-				DA1AB3C72A862A90008DBB2D /* SpanNodeInfo.swift */,
+				DAF33E092ED1C42800617AD1 /* Project */,
+				DAF33E082ED1C3D000617AD1 /* Util */,
+				DAF33E072ED1C34D00617AD1 /* Profiler */,
 				DA1AB3C82A862A90008DBB2D /* SpanEventTable.swift */,
-				DA1AB3CB2A862A90008DBB2D /* ToolButton.swift */,
 				DA1AB3CC2A862A90008DBB2D /* ContentView.swift */,
-				DA1AB3CD2A862A90008DBB2D /* ProjectLink.swift */,
-				DA1AB3CE2A862A90008DBB2D /* ProjectInfo.swift */,
 				DA5A3AA72A8912A1000375A2 /* ClientConfig.swift */,
-				DA5A3AAB2A89165F000375A2 /* IntPicker.swift */,
-				DAFD445B2A8D1B4C008F99D2 /* ProjectOverview.swift */,
 				DAC183422A8F9C13002B496F /* SettingsView.swift */,
-				DA6685332A90FE7B000913A1 /* DatasetDashboard.swift */,
 				DA8CC1FE2A9FE893009C668B /* ConnectionStatus.swift */,
-				DA8CC20D2AACB66F009C668B /* DocumentPicker.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -673,6 +646,11 @@
 			dependencies = (
 				DA17E8392A12BACA00554B8A /* PBXTargetDependency */,
 			);
+			fileSystemSynchronizedGroups = (
+				DAF33E072ED1C34D00617AD1 /* Profiler */,
+				DAF33E082ED1C3D000617AD1 /* Util */,
+				DAF33E092ED1C42800617AD1 /* Project */,
+			);
 			name = Profiler;
 			packageProductDependencies = (
 				DA5A3AA22A87FF65000375A2 /* SwiftString */,
@@ -872,33 +850,22 @@
 			buildActionMask = 2147483647;
 			files = (
 				DA17E7F02A12B84300554B8A /* ProfilerApp.swift in Sources */,
-				DA1AB3DA2A862A90008DBB2D /* ProjectLink.swift in Sources */,
 				DA8CC20C2AA91451009C668B /* Files.swift in Sources */,
 				DAA7E7672AB0C3B500AF8F97 /* ExportManager.swift in Sources */,
-				DA5A3AAC2A89165F000375A2 /* IntPicker.swift in Sources */,
 				DA8CC2012AA3DDBE009C668B /* Progress.swift in Sources */,
-				DA1AB3D42A862A90008DBB2D /* ProfilerRecordTable.swift in Sources */,
 				DA8CC1FF2A9FE893009C668B /* ConnectionStatus.swift in Sources */,
-				DA1AB3D82A862A90008DBB2D /* ToolButton.swift in Sources */,
-				DA1AB3D32A862A90008DBB2D /* SpanNodeDetails.swift in Sources */,
 				DAA61B542AB22EA500ACC3B5 /* ProjectFile.swift in Sources */,
-				DA1AB3D02A862A90008DBB2D /* LineChart.swift in Sources */,
 				DA1AB3D12A862A90008DBB2D /* NodeFilters.swift in Sources */,
-				DA1AB3D22A862A90008DBB2D /* ProjectDetails.swift in Sources */,
 				DA8CC2122AAD1953009C668B /* Utils.swift in Sources */,
-				DA8CC20E2AACB66F009C668B /* DocumentPicker.swift in Sources */,
 				DA2A9B5D2A9B8DBE0077DCC5 /* SpanTree.swift in Sources */,
 				DA1AB3DF2A862D6B008DBB2D /* Hacks.swift in Sources */,
 				DA17E7F22A12B84300554B8A /* Persistence.swift in Sources */,
 				DA1AB3D72A862A90008DBB2D /* DisplayModels.swift in Sources */,
-				DA1AB3D52A862A90008DBB2D /* SpanNodeInfo.swift in Sources */,
 				DAC183412A8ECA4D002B496F /* IOSShim.swift in Sources */,
 				DA2A7EBB2A85357A009B454D /* Profiler.swift in Sources */,
 				DA1AB3D92A862A90008DBB2D /* ContentView.swift in Sources */,
 				DA5A3AA62A88CF9B000375A2 /* NetworkAdaptor.swift in Sources */,
 				DA66852E2A8FFA32000913A1 /* Settings.swift in Sources */,
-				DAFD445C2A8D1B4C008F99D2 /* ProjectOverview.swift in Sources */,
-				DA6685342A90FE7B000913A1 /* DatasetDashboard.swift in Sources */,
 				DAF33E042ECBCE3F00617AD1 /* Event.swift in Sources */,
 				DA1AB3D62A862A90008DBB2D /* SpanEventTable.swift in Sources */,
 				DA2A7EB92A8534AA009B454D /* Project.swift in Sources */,
@@ -911,7 +878,6 @@
 				DA8CC2152AAD19D6009C668B /* UIGlue.swift in Sources */,
 				DA17E7F52A12B84300554B8A /* Profiler.xcdatamodeld in Sources */,
 				DA5A3AAA2A89159B000375A2 /* BoundedFormatter.swift in Sources */,
-				DA1AB3DB2A862A90008DBB2D /* ProjectInfo.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
