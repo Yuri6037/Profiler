@@ -27,7 +27,7 @@ import BP3DProto
 
 extension ByteBuffer : BP3DProto.Buffer {
     public subscript(index: ClosedRange<Int>) -> NIOCore.ByteBuffer {
-        self.getSlice(at: index.lowerBound, length: index.count)!
+        self.getSlice(at: index.lowerBound, length: index.count - 1)!
     }
 
     public subscript(index: PartialRangeFrom<Int>) -> NIOCore.ByteBuffer {

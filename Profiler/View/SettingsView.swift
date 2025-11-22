@@ -37,10 +37,75 @@ struct GeneralSettingsView: View {
     }
 }
 
+struct EventLevelChooser: View {
+    @Binding var level: Int
+    
+    var body: some View {
+        HStack {
+            Text("Max event level:")
+            Spacer()
+            Picker("", selection: $level) {
+                Text(EventLevel.disabled.name)
+                    .foregroundColor(EventLevel.disabled.color)
+                    .tag(Int(EventLevel.disabled.rawValue))
+                Text(EventLevel.none.name)
+                    .foregroundColor(EventLevel.none.color)
+                    .tag(Int(EventLevel.none.rawValue))
+                Text(EventLevel.trace.name)
+                    .foregroundColor(EventLevel.trace.color)
+                    .tag(Int(EventLevel.trace.rawValue))
+                Text(EventLevel.debug.name)
+                    .foregroundColor(EventLevel.debug.color)
+                    .tag(Int(EventLevel.debug.rawValue))
+                Text(EventLevel.info.name)
+                    .foregroundColor(EventLevel.info.color)
+                    .tag(Int(EventLevel.info.rawValue))
+                Text(EventLevel.warn.name)
+                    .foregroundColor(EventLevel.warn.color)
+                    .tag(Int(EventLevel.warn.rawValue))
+                Text(EventLevel.error.name)
+                    .foregroundColor(EventLevel.error.color)
+                    .tag(Int(EventLevel.error.rawValue))
+            }
+            .frame(width: 128)
+        }
+    }
+}
+
+struct ProfilerLevelChooser: View {
+    @Binding var level: Int
+    
+    var body: some View {
+        HStack {
+            Text("Max profiler level:")
+            Spacer()
+            Picker("", selection: $level) {
+                Text(ProfilerLevel.disabled.name)
+                    .foregroundColor(ProfilerLevel.disabled.color)
+                    .tag(Int(ProfilerLevel.disabled.rawValue))
+                Text(ProfilerLevel.none.name)
+                    .foregroundColor(ProfilerLevel.none.color)
+                    .tag(Int(ProfilerLevel.none.rawValue))
+                Text(ProfilerLevel.critical.name)
+                    .foregroundColor(ProfilerLevel.critical.color)
+                    .tag(Int(ProfilerLevel.critical.rawValue))
+                Text(ProfilerLevel.periodic.name)
+                    .foregroundColor(ProfilerLevel.periodic.color)
+                    .tag(Int(ProfilerLevel.periodic.rawValue))
+                Text(ProfilerLevel.event.name)
+                    .foregroundColor(ProfilerLevel.event.color)
+                    .tag(Int(ProfilerLevel.event.rawValue))
+            }
+            .frame(width: 128)
+        }
+    }
+}
+
 struct NetworkSettingsView: View {
     @AppStorage("network.maxPointsAverage") private var averagePoints = 100
     @AppStorage("network.period") private var period = 200
-    @AppStorage("network.maxEventLevel") private var maxEventLevel = Int(EventLevel.trace.rawValue)
+    @AppStorage("network.maxEventLevel") private var maxEventLevel = Int(EventLevel.debug.rawValue)
+    @AppStorage("network.maxProfilerLevel") private var maxProfilerLevel = Int(ProfilerLevel.critical.rawValue)
     @AppStorage("network.rows") private var rows = 0
     @AppStorage("network.rowsIsDebugServer") private var rowsIsDebugServer = true
     @AppStorage("network.periodIsDebugServer") private var periodIsDebugServer = true
@@ -63,28 +128,8 @@ struct NetworkSettingsView: View {
                     Spacer()
                     IntPicker(min: Int(1), max: 1000, value: $period)
                 }
-                HStack {
-                    Text("Max level:")
-                    Spacer()
-                    Picker("", selection: $maxEventLevel) {
-                        Text(EventLevel.trace.name)
-                            .foregroundColor(EventLevel.trace.color)
-                            .tag(Int(EventLevel.trace.rawValue))
-                        Text(EventLevel.debug.name)
-                            .foregroundColor(EventLevel.debug.color)
-                            .tag(Int(EventLevel.debug.rawValue))
-                        Text(EventLevel.info.name)
-                            .foregroundColor(EventLevel.info.color)
-                            .tag(Int(EventLevel.info.rawValue))
-                        Text(EventLevel.warn.name)
-                            .foregroundColor(EventLevel.warn.color)
-                            .tag(Int(EventLevel.warn.rawValue))
-                        Text(EventLevel.error.name)
-                            .foregroundColor(EventLevel.error.color)
-                            .tag(Int(EventLevel.error.rawValue))
-                    }
-                    .frame(width: 128)
-                }
+                EventLevelChooser(level: $maxEventLevel)
+                ProfilerLevelChooser(level: $maxProfilerLevel)
             }
             Divider()
             Group {

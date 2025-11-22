@@ -32,7 +32,8 @@ struct ClientConfig: View {
     @State var period: Int
     @State var averagePoints: Int
     @State var enableRecording: Bool
-    @State var maxEventLevel: EventLevel
+    @State var maxEventLevel: Int
+    @State var maxProfilerLevel: Int
 
     init(maxRows: UInt32, minPeriod: UInt16) {
         self.minPeriod = minPeriod
@@ -50,7 +51,8 @@ struct ClientConfig: View {
         }
         _enableRecording = .init(initialValue: defaults.enableRecording)
         _averagePoints = .init(initialValue: defaults.averagePoints)
-        _maxEventLevel = .init(initialValue: defaults.maxEventLevel)
+        _maxEventLevel = .init(initialValue: Int(defaults.maxEventLevel.rawValue))
+        _maxProfilerLevel = .init(initialValue: Int(defaults.maxProfilerLevel.rawValue))
     }
 
     var body: some View {
@@ -72,17 +74,8 @@ struct ClientConfig: View {
                     Spacer()
                     IntPicker(min: Int(minPeriod), max: 1000, value: $period)
                 }
-                HStack {
-                    Text("Max level:")
-                    Spacer()
-                    Picker("", selection: $maxEventLevel) {
-                        Text(EventLevel.trace.name).foregroundColor(EventLevel.trace.color).tag(EventLevel.trace)
-                        Text(EventLevel.debug.name).foregroundColor(EventLevel.debug.color).tag(EventLevel.debug)
-                        Text(EventLevel.info.name).foregroundColor(EventLevel.info.color).tag(EventLevel.info)
-                        Text(EventLevel.warn.name).foregroundColor(EventLevel.warn.color).tag(EventLevel.warn)
-                        Text(EventLevel.error.name).foregroundColor(EventLevel.error.color).tag(EventLevel.error)
-                    }.frame(width: 128)
-                }
+                EventLevelChooser(level: $maxEventLevel)
+                ProfilerLevelChooser(level: $maxProfilerLevel)
                 Divider()
                 Text("Recording configuration").bold()
                 HStack {
@@ -101,7 +94,8 @@ struct ClientConfig: View {
                 Button("Continue") {
                     let config = MsgClientConfig()
                     config.setMaxAveragePoints(UInt32(averagePoints))
-                        .setMaxEventLevel(maxEventLevel)
+                        .setMaxEventLevel(EventLevel(rawValue: UInt8(maxEventLevel))!)
+                        .setMaxProfilerLevel(ProfilerLevel(rawValue: UInt8(maxProfilerLevel))!)
                         .setPeriod(UInt16(period));
                     config.record.setEnable(enableRecording).setMaxRows(UInt32(rows));
                     adaptor.send(config: config)

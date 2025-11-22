@@ -44,6 +44,7 @@ struct ClientConfigDefaults {
     let averagePoints: Int
     let period: Int
     let maxEventLevel: EventLevel
+    let maxProfilerLevel: ProfilerLevel
     let rows: Int
     let rowsIsDebugServer: Bool
     let periodIsDebugServer: Bool
@@ -52,11 +53,12 @@ struct ClientConfigDefaults {
     init() {
         averagePoints = Defaults.integer(forKey: "network.maxPointsAverage") ?? 100
         period = Defaults.integer(forKey: "network.period") ?? 200
-        maxEventLevel = EventLevel(rawValue: UInt8(Defaults.integer(forKey: "network.maxEventLevel") ?? 0))!
+        maxEventLevel = EventLevel(rawValue: UInt8(Defaults.integer(forKey: "network.maxEventLevel") ?? Int(EventLevel.debug.rawValue)))!
         rows = Defaults.integer(forKey: "network.rows") ?? 0
         rowsIsDebugServer = Defaults.bool(forKey: "network.rowsIsDebugServer") ?? true
         periodIsDebugServer = Defaults.bool(forKey: "network.periodIsDebugServer") ?? true
         enableRecording = Defaults.bool(forKey: "network.enableRecording") ?? true
+        maxProfilerLevel = ProfilerLevel(rawValue: UInt8(Defaults.integer(forKey: "network.maxProfilerLevel") ?? Int(ProfilerLevel.critical.rawValue)))!
     }
 }
 

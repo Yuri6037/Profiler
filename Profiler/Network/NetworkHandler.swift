@@ -137,14 +137,18 @@ class NetworkHandler {
             try ctx.save()
         }
     }
-    
-    private struct TmpNode {
+
+    private class TmpNode {
         let node: ProfilerNode1
         var index: Int = 0
         var maxTime: UInt64 = 0
         var minTime: UInt64 = UInt64.max
         var avgTime: UInt64 = 0
         var timeValues: [UInt64] = []
+
+        init(node: ProfilerNode1) {
+            self.node = node
+        }
     }
 
     func handleProfilerDataset(adaptor: NetworkAdaptor, message: MsgProfilerDataset) {
@@ -168,8 +172,10 @@ class NetworkHandler {
                     n.dataset = dataset
                     nodes[rec.header.id] = TmpNode(node: n)
                 }
-                var node = node1!
+                let node = nodes[rec.header.id]!
                 let record = ProfilerRecord1(context: ctx)
+                record.dataset = dataset
+                record.node = node.node
                 record.order = Int64(node.index)
                 node.index += 1
                 record.start = Int64(bitPattern: rec.header.start)
@@ -193,10 +199,13 @@ class NetworkHandler {
                     }
                 }
                 node.timeValues.append(time)
+                if node.index % StoreUtils.rowsPerUpdate == 0 {
+                    try ctx.save()
+                }
                 progress.advance()
             }
             for (index, _) in nodes {
-                var node = nodes[index]!
+                let node = nodes[index]!
                 let medianHalfIndex = node.index > 1 ? node.index / 2 - 1 : 0
                 let medianCount = node.index % 2 == 0 ? 2 : 1
                 node.avgTime = node.avgTime / UInt64(node.index)

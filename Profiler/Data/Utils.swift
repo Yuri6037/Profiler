@@ -25,6 +25,9 @@ import Foundation
 import CoreData
 
 struct StoreUtils {
+    // The number of rows to submit at once to the database.
+    public static let rowsPerUpdate: Int = 100000;
+
     private let container: NSPersistentContainer
 
     init(container: NSPersistentContainer) {
