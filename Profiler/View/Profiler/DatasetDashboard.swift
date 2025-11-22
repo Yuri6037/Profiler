@@ -32,6 +32,9 @@ struct DatasetDashboard: View {
     var body: some View {
         GroupBox(label: Label(dataset.name + " - " + dataset.timestamp, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")) {
             ForEach(dataset.nodes) { item in
+                if item.id != dataset.nodes.first?.id {
+                    Divider()
+                }
                 HStack {
                     Text("Path").bold()
                     Spacer()

@@ -55,7 +55,7 @@ struct ProjectDetails: View {
                         ProjectInfo(project: project)
                         if let section {
                             Spacer()
-                            SpanNodeInfo(section: section)
+                            ProfilerSectionInfo(section: section)
                         }
                     }.padding(.horizontal).padding(.top)
                 } else {
@@ -70,7 +70,7 @@ struct ProjectDetails: View {
                                     ProjectInfo(project: project)
                                     if let section {
                                         Spacer()
-                                        SpanNodeInfo(section: section)
+                                        ProfilerSectionInfo(section: section)
                                     }
                                 }.padding()
                                 Button(action: { showInfoSheet = false }) {

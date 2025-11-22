@@ -23,7 +23,7 @@
 
 import SwiftUI
 
-struct SpanNodeInfo: View {
+struct ProfilerSectionInfo: View {
     @ObservedObject var section: ProfilerSection1
 
     var body: some View {
@@ -78,8 +78,6 @@ struct SpanNodeInfo: View {
     }
 }
 
-struct SpanNodeInfo_Previews: PreviewProvider {
-    static var previews: some View {
-        SpanNodeInfo(section: Store.preview.newSample())
-    }
+#Preview {
+    ProfilerSectionInfo(section: Store.preview.newSample())
 }

@@ -53,8 +53,6 @@ struct ProfilerRecordTable: View {
     }
 }
 
-struct ProfilerRecordTable_Previews: PreviewProvider {
-    static var previews: some View {
-        ProfilerRecordTable(records: [])
-    }
+#Preview {
+    ProfilerRecordTable(records: [])
 }

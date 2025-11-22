@@ -31,7 +31,7 @@ struct DetailsView: View {
 
     var body: some View {
         if let section = sectionSelection {
-            SpanNodeDetails(section: section, datasets: $datasetsSelection)
+            ProfilerDetails(section: section, datasets: $datasetsSelection)
                 .environmentObject(filters)
                 .toolbar {
                     Picker("Order", selection: $filters.order) {

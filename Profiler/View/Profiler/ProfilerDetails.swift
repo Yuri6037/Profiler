@@ -26,7 +26,7 @@ import SwiftUI
 
 let MAX_UI_ROWS = 20000
 
-struct SpanNodeDetails: View {
+struct ProfilerDetails: View {
     @ObservedObject var section: ProfilerSection1
     @Binding var datasets: Set<ProfilerDataset1>
     @EnvironmentObject var errorHandler: ErrorHandler
@@ -36,8 +36,6 @@ struct SpanNodeDetails: View {
     @Environment(\.horizontalSizeClass) var sizeClass;
     @State private var points: [Double]?
     @State private var records: [DisplayProfilerRecord]?
-    @State private var events: [DisplaySpanEvent]?
-    @State private var showMoreSheet = false
 
     private func loadRecords(section: ProfilerSection1) {
         records = nil
@@ -56,22 +54,6 @@ struct SpanNodeDetails: View {
             }
         })
     }
-
-    /*private func loadEvents(node: ProfilerNode1) {
-        events = nil
-        dbFunc(node: node, fetch: { node, _, _ in
-            let events: NSFetchRequest<Event> = Event.fetchRequest()
-            events.fetchLimit = MAX_UI_ROWS
-            events.sortDescriptors = [NSSortDescriptor(keyPath: \Event.order, ascending: true)]
-            events.predicate = NSPredicate(format: "node=%@", node)
-            return events
-        }, handle: { events in
-            let events = events.map { DisplaySpanEvent(fromModel: $0) }
-            DispatchQueue.main.async {
-                self.events = events
-            }
-        })
-    }*/
 
     private func loadPoints(section: ProfilerSection1) {
         if Defaults.bool(forKey: "general.useMeanInGraph") ?? true {
@@ -160,82 +142,44 @@ struct SpanNodeDetails: View {
 
     private func loadData(section: ProfilerSection1) {
         loadRecords(section: section)
-        //loadEvents(section: section)
         loadPoints(section: section)
     }
 
     var body: some View {
-        GeometryReader { g in
-            VStack {
-                if let records {
-                    ProfilerRecordTable(records: records)
-                } else {
-                    ProgressView()
-                }
-                if g.size.height > 1000 {
-                    if let events {
-                        SpanEventTable(events: events)
-                    } else {
-                        ProgressView()
-                    }
-                } else {
-                    Button(action: { showMoreSheet = true }) {
-                        ToolButton(icon: "viewfinder", text: "More information", value: 0)
-                        Text("More information")
-                    }
-                }
-                if let points {
-                    if points.count > 0 {
-                        ScrollView(.horizontal) {
-                            LineChart(width: 2048, height: 256, points: points)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                } else {
-                    ProgressView()
-                }
+        VStack {
+            if let records {
+                ProfilerRecordTable(records: records)
+            } else {
+                ProgressView()
             }
-            .onAppear { loadData(section: section) }
-            .onChange(of: section) { loadData(section: $0) }
-            .onChange(of: datasets) { _ in
-                loadRecords(section: section)
-                loadPoints(section: section)
-            }
-            .onChange(of: filters.distribution) { _ in loadRecords(section: section) }
-            .onChange(of: filters.order) { _ in loadRecords(section: section) }
-            .onChange(of: filters.text) { filters.updateTextFilter($0) { loadRecords(section: section) } }
-            .sheet(isPresented: $showMoreSheet, onDismiss: { showMoreSheet = false }) {
-                VStack {
-                    VStack {
-                        if sizeClass == .compact {
-                            SpanNodeInfo(section: section)
-                            Divider()
-                        }
-                        if let events {
-                            SpanEventTable(events: events)
-                        } else {
-                            ProgressView()
-                        }
+            if let points {
+                if points.count > 0 {
+                    ScrollView(.horizontal) {
+                        LineChart(width: 2048, height: 256, points: points)
                     }
-                    Button(action: { showMoreSheet = false }) {
-                        Text("OK")
-                    }
-                }.padding()
-                #if os(macOS)
-                    .frame(minWidth: 500, minHeight: 200)
-                #endif
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else {
+                ProgressView()
             }
         }
+        .onAppear { loadData(section: section) }
+        .onChange(of: section) { loadData(section: $0) }
+        .onChange(of: datasets) { _ in
+            loadRecords(section: section)
+            loadPoints(section: section)
+        }
+        .onChange(of: filters.distribution) { _ in loadRecords(section: section) }
+        .onChange(of: filters.order) { _ in loadRecords(section: section) }
+        .onChange(of: filters.text) { filters.updateTextFilter($0) { loadRecords(section: section) } }
     }
 }
 
-struct SpanNodeDetails_Previews: PreviewProvider {
-    static var previews: some View {
-        SpanNodeDetails(section: Store.preview.newSample(), datasets: .constant([]))
-            .environment(\.persistentContainer, Store.preview.container)
-            .environment(\.managedObjectContext, Store.preview.container.viewContext)
-            .environmentObject(ErrorHandler())
-            .environmentObject(NodeFilters())
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
+#Preview {
+    ProfilerDetails(section: Store.preview.newSample(), datasets: .constant([]))
+        .environment(\.persistentContainer, Store.preview.container)
+        .environment(\.managedObjectContext, Store.preview.container.viewContext)
+        .environmentObject(ErrorHandler())
+        .environmentObject(NodeFilters())
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
 }
