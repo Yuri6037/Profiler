@@ -60,11 +60,6 @@ class NetworkHandler {
                 }
                 p.cpu = retrieved
             }
-            let zerospan = ProfilerSection1(context: ctx)
-            zerospan.project = p
-            zerospan.path = "/"
-            zerospan.order = 0
-            zerospan.metadata = nil
             try ctx.save()
             adaptor.setProject(p.objectID)
         }
@@ -157,6 +152,7 @@ class NetworkHandler {
             // Do not attempt to import a 0 entry dataset.
             return
         }
+        NSLog("Received %d records", total)
         let progress = adaptor.progressList.begin(text: "Importing dataset...", total: total)
         adaptor.execDb { ctx, p in
             let records = try message.records.toArray();
