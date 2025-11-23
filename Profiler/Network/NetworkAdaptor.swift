@@ -150,6 +150,8 @@ class NetworkAdaptor: ObservableObject, MsgHandler {
                 self.handler.handleProfilerUpdate(adaptor: self, message: msg)
             case let .profilerDataset(dataset):
                 self.handler.handleProfilerDataset(adaptor: self, message: dataset)
+            case let .memoryInfo(mem):
+                self.handler.handleMemoryInfo(adaptor: self, message: mem)
             case .spanCallsiteRegister(_):
                 break
             case .spanEnter(_):

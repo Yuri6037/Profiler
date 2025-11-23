@@ -37,6 +37,7 @@ enum MessageRegistry {
         MessageType.spanEnter: MsgWrapper<MsgSpanEnter>.self,
         MessageType.spanExit: MsgWrapper<MsgSpanExit>.self,
         MessageType.spanRecord: MsgWrapper<MsgSpanRecord>.self,
+        MessageType.memoryInfo: MsgWrapper<MsgMemoryInfo>.self
     ]
 
     public static func read(type: MessageType, buffer: inout ByteBuffer) throws -> Message? {

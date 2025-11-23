@@ -37,6 +37,7 @@ public typealias MsgSpanExit = SpanExit<ByteBuffer>;
 public typealias MsgSpanRecord = SpanRecord<ByteBuffer>;
 public typealias MsgClientRecord = ClientRecord<BP3DProto.DataBuffer>;
 public typealias MsgClientConfig = ClientConfig<BP3DProto.DataBuffer>;
+public typealias MsgMemoryInfo = CommonMemoryInfo<ByteBuffer>;
 
 public enum Message {
     case project(MsgProject)
@@ -49,6 +50,7 @@ public enum Message {
     case spanEnter(MsgSpanEnter)
     case spanExit(MsgSpanExit)
     case spanRecord(MsgSpanRecord)
+    case memoryInfo(MsgMemoryInfo)
 }
 
 protocol MsgFactory {
@@ -123,6 +125,12 @@ extension MsgSpanExit: ToMessage {
 extension MsgSpanRecord: ToMessage {
     public func toMessage() -> Message {
         .spanRecord(self)
+    }
+}
+
+extension MsgMemoryInfo: ToMessage {
+    public func toMessage() -> Message {
+        .memoryInfo(self)
     }
 }
 

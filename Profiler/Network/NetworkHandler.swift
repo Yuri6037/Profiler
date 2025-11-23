@@ -65,6 +65,23 @@ class NetworkHandler {
         }
     }
 
+    func handleMemoryInfo(adaptor: NetworkAdaptor, message: MsgMemoryInfo) {
+        adaptor.execDb { ctx, p in
+            let mem = MemoryInfo1(context: ctx);
+            mem.allocBytes = Int64(bitPattern: message.allocBytes)
+            mem.deallocBytes = Int64(bitPattern: message.deallocBytes)
+            mem.allocCount = Int64(bitPattern: message.allocCount)
+            mem.deallocCount = Int64(bitPattern: message.deallocCount)
+            if p?.startMem == nil {
+                p?.startMem = mem
+            }
+            if p?.endMem == nil {
+                p?.endMem = mem
+            }
+            try ctx.save()
+        }
+    }
+
     private func extractTargetModule(_ baseString: String) -> (String, String) {
         var target = baseString;
         var module: String? = nil;
