@@ -11,13 +11,21 @@
     </entity>
     <entity name="Event1" representedClassName="Event1" syncable="YES" codeGenerationType="class">
         <attribute name="level" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="message" attributeType="String" defaultValueString=""/>
+        <attribute name="message" optional="YES" attributeType="String" defaultValueString=""/>
         <attribute name="module" attributeType="String"/>
         <attribute name="order" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="target" attributeType="String"/>
         <attribute name="timestamp" attributeType="Date" usesScalarValueType="NO"/>
         <relationship name="project" maxCount="1" deletionRule="Nullify" destinationEntity="Project1" inverseName="events" inverseEntity="Project1"/>
         <relationship name="variables" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Variable1" inverseName="event" inverseEntity="Variable1"/>
+    </entity>
+    <entity name="MemoryInfo1" representedClassName="MemoryInfo1" syncable="YES" codeGenerationType="class">
+        <attribute name="alloc_bytes" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="alloc_count" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="dealloc_bytes" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="dealloc_count" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <relationship name="project_end" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Project1" inverseName="end_mem" inverseEntity="Project1"/>
+        <relationship name="project_start" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Project1" inverseName="start_mem" inverseEntity="Project1"/>
     </entity>
     <entity name="Metadata1" representedClassName="Metadata1" syncable="YES" codeGenerationType="class">
         <attribute name="file" optional="YES" attributeType="String"/>
@@ -75,8 +83,10 @@
         <attribute name="version" optional="YES" attributeType="String"/>
         <relationship name="cpu" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Cpu1" inverseName="projects" inverseEntity="Cpu1"/>
         <relationship name="datasets" optional="YES" toMany="YES" deletionRule="Cascade" ordered="YES" destinationEntity="ProfilerDataset1" inverseName="project" inverseEntity="ProfilerDataset1"/>
+        <relationship name="end_mem" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MemoryInfo1" inverseName="project_end" inverseEntity="MemoryInfo1"/>
         <relationship name="events" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Event1" inverseName="project" inverseEntity="Event1"/>
         <relationship name="sections" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="ProfilerSection1" inverseName="project" inverseEntity="ProfilerSection1"/>
+        <relationship name="start_mem" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MemoryInfo1" inverseName="project_start" inverseEntity="MemoryInfo1"/>
         <relationship name="target" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Target1" inverseName="projects" inverseEntity="Target1"/>
     </entity>
     <entity name="Target1" representedClassName="Target1" syncable="YES" codeGenerationType="class">
