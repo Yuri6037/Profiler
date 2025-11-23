@@ -33,7 +33,7 @@ struct DisplayProfilerRecord: Identifiable {
 
     init(fromModel model: ProfilerRecord1) {
         time = model.wTime.formatted()
-        message = model.wMessage ?? "No message specified"
+        message = model.wMessage ?? "<no message>"
         variables = model.wVariables.map { item in item.data ?? "" }.joined(separator: ", ")
         id = UUID()
     }
@@ -41,7 +41,6 @@ struct DisplayProfilerRecord: Identifiable {
 
 struct DisplaySpanEvent: Identifiable {
     let id: UUID
-    let variables: String
     let message: String
     let level: String
     let timestamp: String
@@ -52,8 +51,7 @@ struct DisplaySpanEvent: Identifiable {
 
     init(fromModel model: Event1) {
         timestamp = model.wTimestamp.formatted()
-        variables = model.wVariables.map { item in item.data ?? "" }.joined(separator: ", ")
-        message = model.wMessage
+        message = model.wMessage ?? "<no message>"
         level = model.wLevel.name
         color = model.wLevel.color
         id = UUID()

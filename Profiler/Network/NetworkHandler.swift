@@ -101,8 +101,8 @@ class NetworkHandler {
             let e = Event1(context: ctx)
             e.project = p
             e.level = Int16(message.header.bin.level)
-            e.timestamp = Date(timeIntervalSince1970: Double(message.header.timestamp))
-            //e.message = message.message?.toString() ?? ""
+            e.message = nil
+            e.timestamp = Date(timeIntervalSince1970: Double(message.header.timestamp) / 1000000.0)
             let (target, module) = self.extractTargetModule(message.location.modulePath)
             e.target = target
             e.module = module
@@ -117,6 +117,7 @@ class NetworkHandler {
                     v.data = vv.toString()
                 }
             }
+            NSLog("Event from server [%@::%@] %@ at %ld", e.target!, e.module!, e.message!, message.header.timestamp);
             try ctx.save()
         }
     }

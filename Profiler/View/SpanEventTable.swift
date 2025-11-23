@@ -44,7 +44,6 @@ struct SpanEventTable: View {
                 TableColumn("Module", value: \.module)
                     .width(100)
                 TableColumn("Message", value: \.message)
-                TableColumn("Variables", value: \.variables)
             }
         } else {
             List(events) { item in
@@ -68,11 +67,6 @@ struct SpanEventTable: View {
                         Text("Message").bold()
                         Spacer()
                         Text(item.message)
-                    }
-                    HStack {
-                        Text("Variables").bold()
-                        Spacer()
-                        Text(item.variables)
                     }
                 }
             }.listStyle(.plain)

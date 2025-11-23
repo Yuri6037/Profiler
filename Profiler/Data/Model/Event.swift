@@ -53,7 +53,7 @@ extension EventLevel {
 extension Event1 {
     var wOrder: UInt { UInt(order) }
     var wVariables: [Variable1] { (variables?.allObjects ?? []) as! [Variable1] }
-    var wMessage: String { message! }
+    var wMessage: String? { message }
     var wTimestamp: Date { timestamp! }
     var wLevel: EventLevel { EventLevel(code: level) }
     var wTarget: String { target! }
