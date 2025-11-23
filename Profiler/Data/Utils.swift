@@ -204,6 +204,7 @@ struct StoreUtils {
                 let de = NSBatchDeleteRequest(fetchRequest: fevents)
                 let dd = NSBatchDeleteRequest(fetchRequest: fdatasets)
                 let dn = NSBatchDeleteRequest(fetchRequest: fnodes)
+                let ds = NSBatchDeleteRequest(fetchRequest: fsections)
                 try ctx.execute(dv)
                 try ctx.save()
                 try ctx.execute(dr)
@@ -213,6 +214,8 @@ struct StoreUtils {
                 try ctx.execute(dd)
                 try ctx.save()
                 try ctx.execute(dn)
+                try ctx.save()
+                try ctx.execute(ds)
                 try ctx.save()
                 ctx.delete(proj)
                 if let targetId {
