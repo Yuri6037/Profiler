@@ -101,6 +101,7 @@
 		DAF33E022ECBCB0F00617AD1 /* Duration.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF33E012ECBCB0F00617AD1 /* Duration.swift */; };
 		DAF33E042ECBCE3F00617AD1 /* Event.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF33E032ECBCE3F00617AD1 /* Event.swift */; };
 		DAF33E062ECBD93A00617AD1 /* Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF33E052ECBD93A00617AD1 /* Metadata.swift */; };
+		DAF33E2A2ED3649F00617AD1 /* MemoryInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF33E292ED3649F00617AD1 /* MemoryInfo.swift */; };
 		DAF3D3B92AFC3475004311BD /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DAF3D3B82AFC3475004311BD /* Metal.framework */; };
 /* End PBXBuildFile section */
 
@@ -254,6 +255,7 @@
 		DAF33E012ECBCB0F00617AD1 /* Duration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Duration.swift; sourceTree = "<group>"; };
 		DAF33E032ECBCE3F00617AD1 /* Event.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Event.swift; sourceTree = "<group>"; };
 		DAF33E052ECBD93A00617AD1 /* Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Metadata.swift; sourceTree = "<group>"; };
+		DAF33E292ED3649F00617AD1 /* MemoryInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryInfo.swift; sourceTree = "<group>"; };
 		DAF3D3B82AFC3475004311BD /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS17.0.sdk/System/Library/Frameworks/Metal.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
@@ -428,6 +430,7 @@
 				DAF33E012ECBCB0F00617AD1 /* Duration.swift */,
 				DAF33E032ECBCE3F00617AD1 /* Event.swift */,
 				DAF33E052ECBD93A00617AD1 /* Metadata.swift */,
+				DAF33E292ED3649F00617AD1 /* MemoryInfo.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -870,6 +873,7 @@
 				DA2A7EB92A8534AA009B454D /* Project.swift in Sources */,
 				DA4359752A968A5900D51BCF /* NetworkHandler.swift in Sources */,
 				DA8CC2172AADBDF5009C668B /* AppGlobals.swift in Sources */,
+				DAF33E2A2ED3649F00617AD1 /* MemoryInfo.swift in Sources */,
 				DAC183432A8F9C13002B496F /* SettingsView.swift in Sources */,
 				DA5A3AA82A8912A1000375A2 /* ClientConfig.swift in Sources */,
 				DAF33E062ECBD93A00617AD1 /* Metadata.swift in Sources */,

@@ -45,6 +45,9 @@ extension Project1 {
     var wVersion: String? { version }
     var wCpu: Cpu1? { cpu }
     var wTarget: Target1? { target }
+    var wStartMem: MemoryInfo1? { startMem }
+    var wEndMem: MemoryInfo1? { endMem }
+    var wUsedMem: UInt64 { (wEndMem?.wAllocBytes ?? 0) - (wStartMem?.wAllocBytes ?? 0) }
 }
 
 extension Target1: SampleData {
