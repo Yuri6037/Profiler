@@ -33,6 +33,9 @@ extension SpanEnter: BP3DProto.FromBytes  {
         let idMsg = try CommonSpanId.from(bytes: bytes[byteOffset...]);
         byteOffset += idMsg.size;
         let id = idMsg.data;
+        let memMsg = try CommonMemoryInfo.from(bytes: bytes[byteOffset...]);
+        byteOffset += memMsg.size;
+        let mem = memMsg.data;
         let startMsg = try BP3DProto.ValueLE<B, UInt64>.from(bytes: bytes[byteOffset...]);
         byteOffset += startMsg.size;
         let start = startMsg.data;
@@ -42,6 +45,7 @@ extension SpanEnter: BP3DProto.FromBytes  {
 
         let _data = SpanEnter(
             id: id,
+            mem: mem,
             start: start,
             fields: fields
         );

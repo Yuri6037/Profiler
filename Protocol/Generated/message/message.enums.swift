@@ -9,5 +9,6 @@ public enum MessageType: UInt8 {
     case spanEnter = 9;
     case spanExit = 10;
     case spanRecord = 11;
+    case memoryInfo = 12;
 
 }

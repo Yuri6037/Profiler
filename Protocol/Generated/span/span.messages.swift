@@ -18,11 +18,13 @@ public struct SpanCallsite<B: BP3DProto.Buffer> {
 
 public struct SpanEnter<B: BP3DProto.Buffer> {
     public let id: CommonSpanId<B>;
+    public let mem: CommonMemoryInfo<B>;
     public let start: UInt64;
     public let fields: SpanEnterFields<B>;
 
-    public init(id: CommonSpanId<B>, start: UInt64, fields: SpanEnterFields<B>) {
+    public init(id: CommonSpanId<B>, mem: CommonMemoryInfo<B>, start: UInt64, fields: SpanEnterFields<B>) {
         self.id = id;
+        self.mem = mem;
         self.start = start;
         self.fields = fields;
 

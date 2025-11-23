@@ -53,6 +53,15 @@
                     }
                 }
             ]
+        },
+        {
+            name: "MemoryInfo",
+            fields: [
+                { name: "alloc_count", raw: { type: "unsigned", bits: 64 } },
+                { name: "dealloc_count", raw: { type: "unsigned", bits: 64 } },
+                { name: "alloc_bytes", raw: { type: "unsigned", bits: 64 } },
+                { name: "dealloc_bytes", raw: { type: "unsigned", bits: 64 } }
+            ]
         }
     ],
     unions: [

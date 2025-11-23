@@ -22,7 +22,8 @@
                 "SpanCallsiteRegister": 8,
                 "SpanEnter": 9,
                 "SpanExit": 10,
-                "SpanRecord": 11
+                "SpanRecord": 11,
+                "MemoryInfo": 12
             }
         }
     ],

@@ -4,13 +4,15 @@
         { protocol: "common", type: "Location" },
         { protocol: "common", type: "Field" },
         { protocol: "common", type: "SpanId" },
-        { protocol: "common", type: "UnsizedFieldList" }
+        { protocol: "common", type: "UnsizedFieldList" },
+        { protocol: "common", type: "MemoryInfo" }
     ],
     structs: [
         {
             name: "Exit",
             fields: [
                 { name: "id", item_type: "SpanId" },
+                { name: "mem", item_type: "MemoryInfo" },
                 {
                     name: "end",
                     raw: {
@@ -45,6 +47,7 @@
             name: "Enter",
             fields: [
                 { name: "id", item_type: "SpanId" },
+                { name: "mem", item_type: "MemoryInfo" },
                 {
                     name: "start",
                     value: {
