@@ -94,6 +94,10 @@ struct ProjectDetails: View {
                         ToolButton(icon: "filemenu.and.cursorarrow", text: "Project Overview", value: 0)
                         Text("Project Overview")
                     }
+                    NavigationLink(destination: { LogDetails(project: project) }) {
+                        ToolButton(icon: "filemenu.and.selection", text: "Logs", value: 0)
+                        Text("Logs")
+                    }
                     ForEach(project.wSections.sorted(by: { $1.wOrder > $0.wOrder })) { item in
                         NavigationLink(value: item) {
                             ToolButton(icon: "folder", text: item.wPath, value: 0)

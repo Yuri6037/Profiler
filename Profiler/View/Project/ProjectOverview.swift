@@ -114,7 +114,7 @@ struct ProjectOverview: View {
                     }
                 }
                 Divider()
-                SpanEventTable(events: events.map { DisplaySpanEvent(fromModel: $0) })
+                MemoryOverview(project: project)
                 if adaptor.isConnected && sizeClass == .compact {
                     Divider()
                     ConnectionStatus(width: g.size.width)

@@ -56,15 +56,13 @@ extension Event1 {
     var wMessage: String? { message }
     var wTimestamp: Date { timestamp! }
     var wLevel: EventLevel { EventLevel(code: level) }
-    var wTarget: String { target! }
-    var wModule: String { module! }
+    var wMetadata: Metadata1? { metadata }
 }
 
 extension Event1: SampleData {
     static func newSample(context: NSManagedObjectContext) -> Self {
         let event = Event1(context: context)
-        event.module = "test"
-        event.target = "test target"
+        event.metadata = Metadata1.newSample(context: context)
         event.level = Int16(EventLevel.warn.rawValue)
         event.timestamp = Date()
         event.message = "this is a test log message"

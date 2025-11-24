@@ -39,15 +39,47 @@ struct DisplayProfilerRecord: Identifiable {
     }
 }
 
+struct DisplayVariable: Identifiable {
+    let id: UUID
+    let name: String
+    let value: String
+
+    init(fromModel model: Variable1) {
+        id = UUID()
+        let data = model.data ?? ""
+        if let i = data.range(of: "=") {
+            name = String(data[..<i.lowerBound])
+            value = String(data[i.upperBound...])
+        } else {
+            name = "<no name>"
+            value = "<no value>"
+        }
+    }
+}
+
+struct DisplayMetadata {
+    let modulePath: String?
+    let target: String
+    let line: Int32?
+    let file: String?
+
+    init(fromModel model: Metadata1) {
+        modulePath = model.wModulePath
+        target = model.wTarget
+        line = model.wLine
+        file = model.wFile
+    }
+}
+
 struct DisplaySpanEvent: Identifiable {
     let id: UUID
     let message: String
     let level: String
     let timestamp: String
-    let target: String
-    let module: String
     let color: Color;
     let systemImage: String;
+    let variables: [DisplayVariable]
+    let metadata: DisplayMetadata?
 
     init(fromModel model: Event1) {
         timestamp = model.wTimestamp.formatted()
@@ -55,8 +87,12 @@ struct DisplaySpanEvent: Identifiable {
         level = model.wLevel.name
         color = model.wLevel.color
         id = UUID()
-        target = model.wTarget
-        module = model.wModule
+        variables = model.wVariables.map { DisplayVariable(fromModel: $0) }
+        if let mt = model.wMetadata {
+            metadata = DisplayMetadata(fromModel: mt)
+        } else {
+            metadata = nil
+        }
         switch (model.wLevel) {
         case .warn:
             systemImage = "exclamationmark.triangle.fill"

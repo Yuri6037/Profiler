@@ -72,10 +72,13 @@ class NetworkHandler {
             mem.deallocBytes = Int64(bitPattern: message.deallocBytes)
             mem.allocCount = Int64(bitPattern: message.allocCount)
             mem.deallocCount = Int64(bitPattern: message.deallocCount)
+            NSLog("Received new memory info (new alloc count: %ld)", message.allocCount)
             if p?.startMem == nil {
+                mem.projectStart = p
                 p?.startMem = mem
             }
-            if p?.endMem == nil {
+            else if p?.endMem == nil {
+                mem.projectEnd = p
                 p?.endMem = mem
             }
             try ctx.save()
@@ -121,8 +124,12 @@ class NetworkHandler {
             e.message = nil
             e.timestamp = Date(timeIntervalSince1970: Double(message.header.timestamp) / 1000000.0)
             let (target, module) = self.extractTargetModule(message.location.modulePath)
-            e.target = target
-            e.module = module
+            let mt = Metadata1(context: ctx)
+            mt.file = message.location.file
+            mt.line = Int32(bitPattern: message.location.line)
+            mt.target = target
+            mt.modulePath = module
+            e.metadata = mt;
             e.order = Int64(self.evIndex)
             self.evIndex += 1
             for vv in try message.fields.toArray() {
@@ -134,7 +141,7 @@ class NetworkHandler {
                     v.data = vv.toString()
                 }
             }
-            NSLog("Event from server [%@::%@] %@ at %ld", e.target!, e.module!, e.message!, message.header.timestamp);
+            NSLog("Event from server [%@::%@] %@ at %ld", mt.target!, mt.modulePath!, e.message!, message.header.timestamp);
             try ctx.save()
         }
     }

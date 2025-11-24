@@ -28,44 +28,54 @@ struct DatasetDashboard: View {
     let onChecked: () -> Void
     let onUnchecked: () -> Void
     let checked: Bool
+    @State private var showInfoSheet = false;
 
     var body: some View {
-        GroupBox(label: Label(dataset.name + " - " + dataset.timestamp, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")) {
-            ForEach(dataset.nodes) { item in
-                if item.id != dataset.nodes.first?.id {
-                    Divider()
-                }
-                HStack {
-                    Text("Path").bold()
-                    Spacer()
-                    Text(item.path)
-                }
-                HStack {
-                    VStack {
-                        HStack {
-                            Text("Average Time").bold()
-                            Spacer()
-                            Text(item.average)
+        HStack {
+            Label(dataset.name + " - " + dataset.timestamp, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")
+            Button(action: { showInfoSheet = true }) {
+                ToolButton(icon: "viewfinder", text: "More", value: 0)
+                Text("More")
+            }
+            .popover(isPresented: $showInfoSheet) {
+                ForEach(dataset.nodes) { item in
+                    if item.id != dataset.nodes.first?.id {
+                        Divider()
+                    }
+                    HStack {
+                        Text("Path").bold()
+                        Spacer()
+                        Text(item.path)
+                    }
+                    HStack {
+                        VStack {
+                            HStack {
+                                Text("Average Time").bold()
+                                Spacer()
+                                Text(item.average)
+                            }
+                            HStack {
+                                Text("Median Time").bold()
+                                Spacer()
+                                Text(item.median)
+                            }
                         }
-                        HStack {
-                            Text("Median Time").bold()
-                            Spacer()
-                            Text(item.median)
+                        VStack {
+                            HStack {
+                                Text("Min Time").bold()
+                                Spacer()
+                                Text(item.min)
+                            }
+                            HStack {
+                                Text("Max Time").bold()
+                                Spacer()
+                                Text(item.max)
+                            }
                         }
                     }
-                    VStack {
-                        HStack {
-                            Text("Min Time").bold()
-                            Spacer()
-                            Text(item.min)
-                        }
-                        HStack {
-                            Text("Max Time").bold()
-                            Spacer()
-                            Text(item.max)
-                        }
-                    }
                 }
+                .padding()
+                .presentationDetents([.fraction(0.4)])
             }
         }
         .onTapGesture {
