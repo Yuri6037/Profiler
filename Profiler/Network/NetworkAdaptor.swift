@@ -26,7 +26,7 @@ import Foundation
 import Protocol
 import SwiftString
 
-class NetworkAdaptor: ObservableObject, MsgHandler {
+class NetworkAdaptor: @unchecked Sendable, ObservableObject, MsgHandler {
     private let errorHandler: ErrorHandler
     private let queue: DispatchQueue
     private let group = DispatchGroup()
