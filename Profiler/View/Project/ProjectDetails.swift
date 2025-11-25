@@ -105,14 +105,17 @@ struct ProjectDetails: View {
                         }
                     }
                 }
-                List {
-                    ForEach(datasetList.sorted(by: { $1.wTimestamp > $0.wTimestamp })) { item in
-                        DatasetDashboard(
-                            dataset: DisplayDataset(fromModel: item),
-                            onChecked: { datasets.insert(item) },
-                            onUnchecked: { datasets.remove(item) },
-                            checked: datasets.contains(item)
-                        ).tag(item)
+                GeometryReader { g in
+                    List {
+                        ForEach(datasetList.sorted(by: { $1.wTimestamp > $0.wTimestamp })) { item in
+                            DatasetDashboard(
+                                dataset: DisplayDataset(fromModel: item),
+                                onChecked: { datasets.insert(item) },
+                                onUnchecked: { datasets.remove(item) },
+                                checked: datasets.contains(item),
+                                isLarge: g.size.height > 200
+                            ).tag(item)
+                        }
                     }
                 }
             }
@@ -122,6 +125,6 @@ struct ProjectDetails: View {
 
 struct ProjectDetails_Previews: PreviewProvider {
     static var previews: some View {
-        ProjectDetails(project: Store.preview.newSample(), section: .constant(nil), datasets: .constant([]))
+        ProjectDetails(project: Store.preview.newSample(), section: .constant(Store.preview.newSample()), datasets: .constant([]))
     }
 }

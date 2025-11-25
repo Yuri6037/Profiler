@@ -28,61 +28,114 @@ struct DatasetDashboard: View {
     let onChecked: () -> Void
     let onUnchecked: () -> Void
     let checked: Bool
+    let isLarge: Bool
     @State private var showInfoSheet = false;
 
     var body: some View {
-        HStack {
-            Label(dataset.name + " - " + dataset.timestamp, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")
-            Button(action: { showInfoSheet = true }) {
-                ToolButton(icon: "viewfinder", text: "More", value: 0)
-                Text("More")
-            }
-            .popover(isPresented: $showInfoSheet) {
-                ForEach(dataset.nodes) { item in
-                    if item.id != dataset.nodes.first?.id {
-                        Divider()
-                    }
-                    HStack {
-                        Text("Path").bold()
-                        Spacer()
-                        Text(item.path)
-                    }
-                    HStack {
-                        VStack {
-                            HStack {
-                                Text("Average Time").bold()
-                                Spacer()
-                                Text(item.average)
-                            }
-                            HStack {
-                                Text("Median Time").bold()
-                                Spacer()
-                                Text(item.median)
-                            }
+        if isLarge {
+            GroupBox(label: Label(dataset.name + " - " + dataset.timestamp, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")) {
+                VStack {
+                    ForEach(dataset.nodes) { item in
+                        if item.id != dataset.nodes.first?.id {
+                            Divider()
                         }
-                        VStack {
-                            HStack {
-                                Text("Min Time").bold()
-                                Spacer()
-                                Text(item.min)
+                        HStack {
+                            Text("Path").bold()
+                            Spacer()
+                            Text(item.path)
+                        }
+                        HStack {
+                            VStack {
+                                HStack {
+                                    Text("Average Time").bold()
+                                    Spacer()
+                                    Text(item.average)
+                                }
+                                HStack {
+                                    Text("Median Time").bold()
+                                    Spacer()
+                                    Text(item.median)
+                                }
                             }
-                            HStack {
-                                Text("Max Time").bold()
-                                Spacer()
-                                Text(item.max)
+                            VStack {
+                                HStack {
+                                    Text("Min Time").bold()
+                                    Spacer()
+                                    Text(item.min)
+                                }
+                                HStack {
+                                    Text("Max Time").bold()
+                                    Spacer()
+                                    Text(item.max)
+                                }
                             }
                         }
                     }
+                    .presentationDetents([.fraction(0.4)])
                 }
                 .padding()
-                .presentationDetents([.fraction(0.4)])
             }
-        }
-        .onTapGesture {
-            if checked {
-                onUnchecked()
-            } else {
-                onChecked()
+            .onTapGesture {
+                if checked {
+                    onUnchecked()
+                } else {
+                    onChecked()
+                }
+            }
+        } else {
+            HStack {
+                Label(dataset.name + " - " + dataset.timestamp, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")
+                Button(action: { showInfoSheet = true }) {
+                    ToolButton(icon: "viewfinder", text: "More", value: 0)
+                    Text("More")
+                }
+                .popover(isPresented: $showInfoSheet) {
+                    ForEach(dataset.nodes) { item in
+                        if item.id != dataset.nodes.first?.id {
+                            Divider()
+                        }
+                        HStack {
+                            Text("Path").bold()
+                            Spacer()
+                            Text(item.path)
+                        }
+                        HStack {
+                            VStack {
+                                HStack {
+                                    Text("Average Time").bold()
+                                    Spacer()
+                                    Text(item.average)
+                                }
+                                HStack {
+                                    Text("Median Time").bold()
+                                    Spacer()
+                                    Text(item.median)
+                                }
+                            }
+                            VStack {
+                                HStack {
+                                    Text("Min Time").bold()
+                                    Spacer()
+                                    Text(item.min)
+                                }
+                                HStack {
+                                    Text("Max Time").bold()
+                                    Spacer()
+                                    Text(item.max)
+                                }
+                            }
+                        }
+                    }
+                    .padding()
+                    .presentationDetents([.fraction(0.4)])
+                }
+            }
+            .onTapGesture {
+                if checked {
+                    onUnchecked()
+                } else {
+                    onChecked()
+                }
             }
         }
     }
@@ -90,6 +143,10 @@ struct DatasetDashboard: View {
 
 struct DatasetDashboard_Previews: PreviewProvider {
     static var previews: some View {
-        DatasetDashboard(dataset: DisplayDataset(fromModel: Store.preview.newSample()), onChecked: {}, onUnchecked: {}, checked: false)
+        VStack {
+            DatasetDashboard(dataset: DisplayDataset(fromModel: Store.preview.newSample()), onChecked: {}, onUnchecked: {}, checked: false, isLarge: false)
+            
+            DatasetDashboard(dataset: DisplayDataset(fromModel: Store.preview.newSample()), onChecked: {}, onUnchecked: {}, checked: false, isLarge: true).frame(width: 350, height: 500)
+        }
     }
 }

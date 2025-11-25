@@ -61,7 +61,7 @@ extension ProfilerSection1 {
     var wLevel: ProfilerLevel { ProfilerLevel(code: level) }
     var wRecordsCount: Int {
         var res = 0
-        for v in project?.wDatasets ?? [] {
+        for v in wNodes {
             res += v.records?.count ?? 0
         }
         return res
@@ -118,7 +118,10 @@ extension ProfilerDataset1: SampleData {
     static func newSample(context: NSManagedObjectContext) -> Self {
         let dataset = ProfilerDataset1(context: context)
         dataset.timestamp = Date()
-        dataset.name = "Base"
+        dataset.name = "Default"
+        let node = ProfilerNode1(context: context)
+        node.dataset = dataset
+        node.section = ProfilerSection1.newSample(context: context)
         return dataset as! Self // WTF!?
     }
 }
