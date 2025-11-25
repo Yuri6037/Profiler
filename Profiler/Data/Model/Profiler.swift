@@ -50,7 +50,8 @@ extension ProfilerRecord1 {
     var wOrder: UInt { UInt(order) }
     var wVariables: [Variable1] { (variables?.allObjects ?? []) as! [Variable1] }
     var wMessage: String? { message }
-    var wTime: Duration { Duration(nanoseconds: UInt64(time)) }
+    var wTime: Duration { Duration(nanoseconds: UInt64(bitPattern: time)) }
+    var wTimeU: UInt64 { UInt64(bitPattern: time) }
 }
 
 extension ProfilerSection1 {

@@ -39,6 +39,22 @@ struct DisplayProfilerRecord: Identifiable {
     }
 }
 
+struct DisplayTimeInfo: Equatable, Hashable {
+    let minTime: String
+    let maxTime: String
+    let averageTime: String
+    let medianTime: String
+    let count: String
+
+    init(minTime: UInt64, maxTime: UInt64, averageTime: UInt64, medianTime: UInt64, count: Int) {
+        self.minTime = Duration(nanoseconds: minTime).formatted()
+        self.maxTime = Duration(nanoseconds: maxTime).formatted()
+        self.averageTime = Duration(nanoseconds: averageTime).formatted()
+        self.medianTime = Duration(nanoseconds: medianTime).formatted()
+        self.count = count.formatted()
+    }
+}
+
 struct DisplayVariable: Identifiable {
     let id: UUID
     let name: String

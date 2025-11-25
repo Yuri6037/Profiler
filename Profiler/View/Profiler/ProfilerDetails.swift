@@ -26,6 +26,41 @@ import SwiftUI
 
 let MAX_UI_ROWS = 20000
 
+struct TimeInfoView: View {
+    @Binding var timeInfo: DisplayTimeInfo
+    
+    var body: some View {
+        VStack(alignment: .leading) {
+            HStack {
+                Text("Record count").bold()
+                Spacer()
+                Text(timeInfo.count)
+            }
+            HStack {
+                Text("Min time").bold()
+                Spacer()
+                Text(timeInfo.minTime)
+            }
+            HStack {
+                Text("Max time").bold()
+                Spacer()
+                Text(timeInfo.maxTime)
+            }
+            HStack {
+                Text("Average time").bold()
+                Spacer()
+                Text(timeInfo.averageTime)
+            }
+            HStack {
+                Text("Median time").bold()
+                Spacer()
+                Text(timeInfo.medianTime)
+            }
+        }
+        .padding()
+    }
+}
+
 struct ProfilerDetails: View {
     @ObservedObject var section: ProfilerSection1
     @Binding var datasets: Set<ProfilerDataset1>
@@ -36,6 +71,42 @@ struct ProfilerDetails: View {
     @Environment(\.horizontalSizeClass) var sizeClass;
     @State private var points: [Double]?
     @State private var records: [DisplayProfilerRecord]?
+    @State private var timeInfo: DisplayTimeInfo = DisplayTimeInfo(minTime: 0, maxTime: 0, averageTime: 0, medianTime: 0, count: 0)
+    @State private var showTimeInfo: Bool = false
+
+    private func computeInfo(section: ProfilerSection1) {
+        dbFunc(section: section, fetch: { section, datasets, ctx in
+            let records: NSFetchRequest<ProfilerRecord1> = ProfilerRecord1.fetchRequest()
+            records.sortDescriptors = [NSSortDescriptor(keyPath: \ProfilerRecord1.time, ascending: true)]
+            records.predicate = filters.getPredicate(section: section, datasets: datasets)
+            return records
+        }, handle: { records in
+            if records.isEmpty {
+                return
+            }
+            let id = records.count - 1
+            let medianHalfIndex = id > 1 ? id / 2 - 1 : 0
+            let medianCount = records.count % 2 == 0 ? 2 : 1
+            let medianTime: UInt64
+            if medianCount == 2 {
+                medianTime = (records[medianHalfIndex].wTimeU + records[medianHalfIndex + 1].wTimeU) / 2
+            } else {
+                medianTime = records[medianHalfIndex].wTimeU
+            }
+            var averageTime: UInt64 = 0
+            for record in records {
+                averageTime += record.wTimeU
+            }
+            averageTime /= UInt64(records.count)
+            let minTime = records.first!.wTimeU
+            let maxTime = records.last!.wTimeU
+            let timeInfo = DisplayTimeInfo(minTime: minTime, maxTime: maxTime, averageTime: averageTime, medianTime: medianTime, count: records.count)
+            DispatchQueue.main.async {
+                self.timeInfo = timeInfo
+                self.showTimeInfo = true
+            }
+        })
+    }
 
     private func loadRecords(section: ProfilerSection1) {
         records = nil
@@ -66,7 +137,6 @@ struct ProfilerDetails: View {
     private func loadPointsLowPass(section: ProfilerSection1) {
         points = nil
         dbFunc(section: section, fetch: { section, datasets, ctx in
-            let filters = NodeFilters()
             let records: NSFetchRequest<ProfilerRecord1> = ProfilerRecord1.fetchRequest()
             records.sortDescriptors = filters.getSortDescriptors()
             records.predicate = filters.getPredicate(section: section, datasets: datasets)
@@ -75,7 +145,6 @@ struct ProfilerDetails: View {
             records.predicate = filters.getPredicate(size: size, maxSize: 1500, section: section, datasets: datasets)
             return records
         }, handle: { records in
-            _ = records.map { DisplayProfilerRecord(fromModel: $0) }
             let points = records.map(\.wTime.seconds)
             DispatchQueue.main.async {
                 self.points = points
@@ -86,14 +155,12 @@ struct ProfilerDetails: View {
     private func loadPointsMean(section: ProfilerSection1) {
         points = nil
         dbFunc(section: section, fetch: { section, datasets, ctx in
-            let filters = NodeFilters()
             let records: NSFetchRequest<ProfilerRecord1> = ProfilerRecord1.fetchRequest()
             records.sortDescriptors = filters.getSortDescriptors()
             records.predicate = filters.getPredicate(section: section, datasets: datasets)
             return records
         }, handle: { records in
             if records.count <= 1500 {
-                _ = records.map { DisplayProfilerRecord(fromModel: $0) }
                 let points = records.map(\.wTime.seconds)
                 DispatchQueue.main.async {
                     self.points = points
@@ -149,6 +216,16 @@ struct ProfilerDetails: View {
         VStack {
             if let records {
                 ProfilerRecordTable(records: records)
+                    .toolbar {
+                        // Swift is far too broken to see that the context is the Picker!!
+                        Button(action: { computeInfo(section: section) }) {
+                            ToolButton(icon: "viewfinder", text: "More", value: 0)
+                        }
+                        .popover(isPresented: $showTimeInfo) {
+                            TimeInfoView(timeInfo: $timeInfo)
+                        }
+                        Spacer()
+                    }
             } else {
                 ProgressView()
             }
@@ -165,13 +242,10 @@ struct ProfilerDetails: View {
         }
         .onAppear { loadData(section: section) }
         .onChange(of: section) { loadData(section: $0) }
-        .onChange(of: datasets) { _ in
-            loadRecords(section: section)
-            loadPoints(section: section)
-        }
-        .onChange(of: filters.distribution) { _ in loadRecords(section: section) }
-        .onChange(of: filters.order) { _ in loadRecords(section: section) }
-        .onChange(of: filters.text) { filters.updateTextFilter($0) { loadRecords(section: section) } }
+        .onChange(of: datasets) { _ in loadData(section: section) }
+        .onChange(of: filters.distribution) { _ in loadData(section: section) }
+        .onChange(of: filters.order) { _ in loadData(section: section) }
+        .onChange(of: filters.text) { filters.updateTextFilter($0) { loadData(section: section) } }
     }
 }
 

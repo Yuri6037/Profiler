@@ -31,18 +31,18 @@ class NodeFilters: ObservableObject {
         case minimum
         case maximum
     }
-
+    
     enum Distribution {
         case even
         case nFirst
         case nLast
     }
-
+    
     @Published var order: Order = .insertion
     @Published var distribution: Distribution = .even
     @Published var text: String = ""
     private var _lastUpdate: Date = .init()
-
+    
     func updateTextFilter(_: String, action: @escaping () -> Void) {
         _lastUpdate = Date()
         DispatchQueue.main.schedule(after: .init(.now().advanced(by: .seconds(2)))) {
@@ -51,7 +51,7 @@ class NodeFilters: ObservableObject {
             }
         }
     }
-
+    
     func getSortDescriptors() -> [NSSortDescriptor] {
         switch order {
         case .insertion:
@@ -82,7 +82,7 @@ class NodeFilters: ObservableObject {
             }
         }
     }
-
+    
     func parseTextFilter(text: String) -> [NSPredicate] {
         var text = text
         var predicates: [NSPredicate] = []
@@ -108,7 +108,7 @@ class NodeFilters: ObservableObject {
         }
         return predicates
     }
-
+    
     func getPredicate(section: NSManagedObject, datasets: [NSManagedObject]) -> NSPredicate {
         var predicates = [NSPredicate(format: "node.section=%@", section)]
         if !datasets.isEmpty {
@@ -121,7 +121,7 @@ class NodeFilters: ObservableObject {
         predicates.append(contentsOf: parseTextFilter(text: text))
         return NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
     }
-
+    
     func getPredicate(size: Int, maxSize: Int, section: NSManagedObject, datasets: [NSManagedObject]) -> NSPredicate {
         var predicates = [NSPredicate(format: "node.section=%@", section)]
         if !datasets.isEmpty {
@@ -141,5 +141,5 @@ class NodeFilters: ObservableObject {
             predicates.append(NSPredicate(format: "modulus:by:(order, %d) == 0", halves))
         }
         return NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
-    }
+    }    
 }
