@@ -51,8 +51,8 @@ extension Project1 {
     var wAllocs: UInt64 { (wEndMem?.wAllocCount ?? UInt64.max) - (wStartMem?.wAllocCount ?? 0) }
     var wDeallocs: UInt64 { (wEndMem?.wDeallocCount ?? UInt64.max) - (wStartMem?.wDeallocCount ?? 0) }
     var wFreedMem: UInt64 { (wEndMem?.wDeallocBytes ?? UInt64.max) - (wStartMem?.wDeallocBytes ?? 0) }
-    var wLeakedBytes: UInt64 { wUsedMem - wFreedMem }
-    var wLeaked: UInt64 { wAllocs - wDeallocs }
+    var wLeakedBytes: UInt64 { wUsedMem > wFreedMem ? wUsedMem - wFreedMem : 0 }
+    var wLeaked: UInt64 { wAllocs > wDeallocs ? wAllocs - wDeallocs : 0 }
 }
 
 extension Target1: SampleData {
