@@ -90,7 +90,7 @@ class NetworkHandler {
         var module: String? = nil;
         if let r = baseString
             .range(of: "::") {
-            target = String(baseString[...r.lowerBound])
+            target = String(baseString[..<r.lowerBound])
             module = String(baseString[r.upperBound...])
         }
         return (target, module ?? "main")
@@ -111,7 +111,7 @@ class NetworkHandler {
             metadata.line = Int32(message.location.line)
             metadata.name = message.name
             node.metadata = metadata
-            node.path = "/" + message.name
+            node.path = message.name
             try ctx.save()
         }
     }
