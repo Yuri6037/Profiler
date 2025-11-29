@@ -23,50 +23,86 @@
 
 import SwiftUI
 
+struct RenameDatasetView: View {
+    @ObservedObject var dataset: ProfilerDataset1
+    @Binding var showRenameSheet: Bool
+    @State private var newName: String
+    @Environment(\.persistentContainer) private var container;
+    @EnvironmentObject private var errorHandler: ErrorHandler
+
+    init(dataset: ProfilerDataset1, showRenameSheet: Binding<Bool>) {
+        self.dataset = dataset
+        _newName = .init(initialValue: dataset.wName)
+        _showRenameSheet = showRenameSheet
+    }
+
+    private func renameDataset() {
+        StoreUtils(container: container).renameDataset(dataset, newName: newName, onFinish: { error in
+            if let error {
+                errorHandler.pushError(AppError(fromNSError: error))
+            }
+            showRenameSheet = false
+        })
+    }
+
+    var body: some View {
+        VStack {
+            Text("Rename Dataset")
+            TextField("<new dataset name>", text: $newName)
+            Button(action: { renameDataset() }) {
+                ToolButton(icon: "square.and.arrow.down", text: "Save", value: 0)
+                Text("Save")
+            }
+        }
+        .padding()
+    }
+}
+
 struct DatasetDashboard: View {
-    let dataset: DisplayDataset
+    @ObservedObject var dataset: ProfilerDataset1
     let onChecked: () -> Void
     let onUnchecked: () -> Void
     let checked: Bool
     let isLarge: Bool
-    @State private var showInfoSheet = false;
+    @State private var showInfoSheet = false
+    @State private var showRenameSheet = false
 
     var body: some View {
         if isLarge {
-            GroupBox(label: Label(dataset.name + " - " + dataset.timestamp, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")) {
+            GroupBox(label: Label(dataset.wDesc, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")) {
                 VStack {
-                    ForEach(dataset.nodes) { item in
-                        if item.id != dataset.nodes.first?.id {
+                    ForEach(dataset.wNodes) { item in
+                        if item.id != dataset.wNodes.first?.id {
                             Divider()
                         }
                         HStack {
                             Text("Path").bold()
                             Spacer()
-                            Text(item.path)
+                            Text(item.wPath)
                         }
                         HStack {
                             VStack {
                                 HStack {
                                     Text("Average Time").bold()
                                     Spacer()
-                                    Text(item.average)
+                                    Text(item.wAverageTime.formatted())
                                 }
                                 HStack {
                                     Text("Median Time").bold()
                                     Spacer()
-                                    Text(item.median)
+                                    Text(item.wMedianTime.formatted())
                                 }
                             }
                             VStack {
                                 HStack {
                                     Text("Min Time").bold()
                                     Spacer()
-                                    Text(item.min)
+                                    Text(item.wMinTime.formatted())
                                 }
                                 HStack {
                                     Text("Max Time").bold()
                                     Spacer()
-                                    Text(item.max)
+                                    Text(item.wMaxTime.formatted())
                                 }
                             }
                         }
@@ -74,6 +110,12 @@ struct DatasetDashboard: View {
                     .presentationDetents([.fraction(0.4)])
                 }
                 .padding()
+            }
+            .sheet(isPresented: $showRenameSheet) {
+                RenameDatasetView(dataset: dataset, showRenameSheet: $showRenameSheet)
+            }
+            .onTapGesture(count: 2) {
+                showRenameSheet = true
             }
             .onTapGesture {
                 if checked {
@@ -84,44 +126,44 @@ struct DatasetDashboard: View {
             }
         } else {
             HStack {
-                Label(dataset.name + " - " + dataset.timestamp, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")
+                Label(dataset.wDesc, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")
                 Button(action: { showInfoSheet = true }) {
                     ToolButton(icon: "viewfinder", text: "More", value: 0)
                     Text("More")
                 }
                 .popover(isPresented: $showInfoSheet) {
-                    ForEach(dataset.nodes) { item in
-                        if item.id != dataset.nodes.first?.id {
+                    ForEach(dataset.wNodes) { item in
+                        if item.id != dataset.wNodes.first?.id {
                             Divider()
                         }
                         HStack {
                             Text("Path").bold()
                             Spacer()
-                            Text(item.path)
+                            Text(item.wPath)
                         }
                         HStack {
                             VStack {
                                 HStack {
                                     Text("Average Time").bold()
                                     Spacer()
-                                    Text(item.average)
+                                    Text(item.wAverageTime.formatted())
                                 }
                                 HStack {
                                     Text("Median Time").bold()
                                     Spacer()
-                                    Text(item.median)
+                                    Text(item.wMedianTime.formatted())
                                 }
                             }
                             VStack {
                                 HStack {
                                     Text("Min Time").bold()
                                     Spacer()
-                                    Text(item.min)
+                                    Text(item.wMinTime.formatted())
                                 }
                                 HStack {
                                     Text("Max Time").bold()
                                     Spacer()
-                                    Text(item.max)
+                                    Text(item.wMaxTime.formatted())
                                 }
                             }
                         }
@@ -129,6 +171,12 @@ struct DatasetDashboard: View {
                     .padding()
                     .presentationDetents([.fraction(0.4)])
                 }
+            }
+            .sheet(isPresented: $showRenameSheet) {
+                RenameDatasetView(dataset: dataset, showRenameSheet: $showRenameSheet)
+            }
+            .onTapGesture(count: 2) {
+                showRenameSheet = true
             }
             .onTapGesture {
                 if checked {
@@ -141,12 +189,18 @@ struct DatasetDashboard: View {
     }
 }
 
-struct DatasetDashboard_Previews: PreviewProvider {
-    static var previews: some View {
-        VStack {
-            DatasetDashboard(dataset: DisplayDataset(fromModel: Store.preview.newSample()), onChecked: {}, onUnchecked: {}, checked: false, isLarge: false)
-            
-            DatasetDashboard(dataset: DisplayDataset(fromModel: Store.preview.newSample()), onChecked: {}, onUnchecked: {}, checked: false, isLarge: true).frame(width: 350, height: 500)
-        }
+#Preview {
+    VStack {
+        DatasetDashboard(dataset: Store.preview.newSample(), onChecked: {}, onUnchecked: {}, checked: false, isLarge: false)
+
+        Divider()
+
+        DatasetDashboard(dataset: Store.preview.newSample(), onChecked: {}, onUnchecked: {}, checked: false, isLarge: true)
+
+        Divider()
+
+        RenameDatasetView(dataset: Store.preview.newSample(), showRenameSheet: .constant(true))
+            .environment(\.persistentContainer, Store.preview.container)
+            .environmentObject(ErrorHandler())
     }
 }

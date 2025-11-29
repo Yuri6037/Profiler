@@ -109,7 +109,7 @@ struct ProjectDetails: View {
                     List {
                         ForEach(datasetList.sorted(by: { $1.wTimestamp > $0.wTimestamp })) { item in
                             DatasetDashboard(
-                                dataset: DisplayDataset(fromModel: item),
+                                dataset: item,
                                 onChecked: { datasets.insert(item) },
                                 onUnchecked: { datasets.remove(item) },
                                 checked: datasets.contains(item),

@@ -235,4 +235,23 @@ struct StoreUtils {
             }
         }
     }
+
+    func renameDataset(_ dataset: ProfilerDataset1, newName: String, onFinish: @escaping (NSError?) -> Void) {
+        dataset.name = newName
+        let projId = dataset.objectID
+        container.performBackgroundTask { ctx in
+            do {
+                let proj = ctx.object(with: projId)
+                proj.setValue(newName, forKey: "name")
+                try ctx.save();
+                DispatchQueue.main.async {
+                    onFinish(nil)
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    onFinish(error as NSError)
+                }
+            }
+        }
+    }
 }

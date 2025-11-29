@@ -80,6 +80,10 @@ extension ProfilerNode1 {
         records?.count ?? 0
     }
 
+    var wPath: String {
+        wSection.wPath
+    }
+
     var wAverageTime: Duration { Duration(nanoseconds: UInt64(bitPattern: averageTime)) }
     var wMinTime: Duration { Duration(nanoseconds: UInt64(bitPattern: minTime)) }
     var wMaxTime: Duration { Duration(nanoseconds: UInt64(bitPattern: maxTime)) }
@@ -107,6 +111,9 @@ extension ProfilerNode1: SampleData {
 }
 
 extension ProfilerDataset1 {
+    var wDesc: String {
+        self.wName + " - " + self.wTimestamp.formatted()
+    }
     var wTimestamp: Date { timestamp! }
     var wRecordsCount: Int {
         records?.count ?? 0
