@@ -34,6 +34,14 @@
 		</dict>
 		<dict>
 			<key>Type</key>
+			<string>PSTextFieldSpecifier</string>
+			<key>Title</key>
+			<string>Default dataset name</string>
+			<key>Key</key>
+			<string>general.defaultDatasetName</string>
+		</dict>
+		<dict>
+			<key>Type</key>
 			<string>PSGroupSpecifier</string>
 			<key>Title</key>
 			<string>Main</string>
@@ -84,18 +92,48 @@
 			<key>Type</key>
 			<string>PSMultiValueSpecifier</string>
 			<key>Title</key>
-			<string>Max level</string>
+			<string>Max event level</string>
 			<key>Key</key>
-			<string>network.maxLevel</string>
+			<string>network.maxEventLevel</string>
 			<key>DefaultValue</key>
-			<integer>0</integer>
+			<integer>3</integer>
 			<key>Titles</key>
 			<array>
+				<string>None</string>
+				<string>Disabled</string>
 				<string>Trace</string>
 				<string>Debug</string>
 				<string>Info</string>
-				<string>Warning</string>
+				<string>Warn</string>
 				<string>Error</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<integer>0</integer>
+				<integer>1</integer>
+				<integer>2</integer>
+				<integer>3</integer>
+				<integer>4</integer>
+				<integer>5</integer>
+				<integer>6</integer>
+			</array>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>Max profiler level</string>
+			<key>Key</key>
+			<string>network.maxProfilerLevel</string>
+			<key>DefaultValue</key>
+			<integer>2</integer>
+			<key>Titles</key>
+			<array>
+				<string>None</string>
+				<string>Disabled</string>
+				<string>Critical</string>
+				<string>Periodic</string>
+				<string>Event</string>
 			</array>
 			<key>Values</key>
 			<array>
