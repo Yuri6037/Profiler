@@ -38,6 +38,13 @@ struct Defaults {
         }
         return UserDefaults.standard.bool(forKey: forKey)
     }
+
+    static func string(forKey: String) -> String? {
+        if UserDefaults.standard.object(forKey: forKey) == nil {
+            return nil
+        }
+        return UserDefaults.standard.string(forKey: forKey)
+    }
 }
 
 struct ClientConfigDefaults {
@@ -60,6 +67,10 @@ struct ClientConfigDefaults {
         enableRecording = Defaults.bool(forKey: "network.enableRecording") ?? true
         maxProfilerLevel = ProfilerLevel(rawValue: UInt8(Defaults.integer(forKey: "network.maxProfilerLevel") ?? Int(ProfilerLevel.critical.rawValue)))!
     }
+}
+
+func getDefaultDatasetName() -> String {
+    Defaults.string(forKey: "general.defaultDatasetName") ?? "Default"
 }
 
 func checkAndAutoNegociate(maxRows: UInt32, minPeriod: UInt16) -> MsgClientConfig? {

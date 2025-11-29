@@ -27,11 +27,17 @@ import SwiftUI
 struct GeneralSettingsView: View {
     @AppStorage("general.autoNegociate") private var autoNegociate = false
     @AppStorage("general.useMeanInGraph") private var useMeanInGraph = true
+    @AppStorage("general.defaultDatasetName") private var defaultDatasetName = "Default"
 
     var body: some View {
-        Form {
+        VStack {
             Toggle("Automatically negociate client config", isOn: $autoNegociate)
             Toggle("Use a mean filter in the overview graph", isOn: $useMeanInGraph)
+            HStack {
+                Text("Default dataset name")
+                Spacer()
+                TextField("", text: $defaultDatasetName)
+            }
         }
         .padding(20)
     }
@@ -166,7 +172,7 @@ struct SettingsView: View {
                 .tag(Tabs.network)
         }
         .padding(20)
-        .frame(width: 375, height: 300)
+        .frame(width: 400, height: 450)
     }
 }
 

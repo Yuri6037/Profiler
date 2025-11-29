@@ -177,12 +177,14 @@ class NetworkHandler {
             // Do not attempt to import a 0 entry dataset.
             return
         }
-        NSLog("Received %d records", total)
+        let datasetName = getDefaultDatasetName()
+        NSLog("Received %d records for %@", total, datasetName)
         let progress = adaptor.progressList.begin(text: "Importing dataset...", total: total)
         adaptor.execDb { ctx, p in
             let records = try message.records.toArray();
             let dataset = ProfilerDataset1(context: ctx)
             dataset.timestamp = Date()
+            dataset.name = datasetName
             dataset.project = p
             var nodes: [UInt32: TmpNode] = [:]
             for rec in records {
