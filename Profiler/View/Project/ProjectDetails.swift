@@ -55,9 +55,9 @@ struct ProjectDetails: View {
                 if g.size.width > 500 && sizeClass == .regular {
                     HStack {
                         ProjectInfo(project: project)
-                        if let node = nodeSelection as? ProfilerNode {
+                        if let node = nodeSelection {
                             Spacer()
-                            ProfilerSectionInfo(section: node.section)
+                            ProjectNodeInfo(node: node)
                         }
                     }.padding(.horizontal).padding(.top)
                 } else {
@@ -70,9 +70,9 @@ struct ProjectDetails: View {
                             VStack {
                                 HStack {
                                     ProjectInfo(project: project)
-                                    if let node = nodeSelection as? ProfilerNode {
+                                    if let node = nodeSelection {
                                         Spacer()
-                                        ProfilerSectionInfo(section: node.section)
+                                        ProjectNodeInfo(node: node)
                                     }
                                 }.padding()
                                 Button(action: { showInfoSheet = false }) {
