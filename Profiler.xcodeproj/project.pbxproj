@@ -50,6 +50,7 @@
 		DA8CC2122AAD1953009C668B /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8CC2112AAD1953009C668B /* Utils.swift */; };
 		DA8CC2152AAD19D6009C668B /* UIGlue.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8CC2142AAD19D6009C668B /* UIGlue.swift */; };
 		DA8CC2172AADBDF5009C668B /* AppGlobals.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8CC2162AADBDF5009C668B /* AppGlobals.swift */; };
+		DA9F22362EDBFAEF00D77F11 /* Node.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA9F22352EDBFAEF00D77F11 /* Node.swift */; };
 		DAA45DB62A84EC64009ABBCB /* MessageClientConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA45DB52A84EC64009ABBCB /* MessageClientConfig.swift */; };
 		DAA45DB82A84ECF7009ABBCB /* MessageClientRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA45DB72A84ECF7009ABBCB /* MessageClientRecord.swift */; };
 		DAA61B542AB22EA500ACC3B5 /* ProjectFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA61B532AB22EA500ACC3B5 /* ProjectFile.swift */; };
@@ -205,6 +206,7 @@
 		DA8CC2112AAD1953009C668B /* Utils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utils.swift; sourceTree = "<group>"; };
 		DA8CC2142AAD19D6009C668B /* UIGlue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIGlue.swift; sourceTree = "<group>"; };
 		DA8CC2162AADBDF5009C668B /* AppGlobals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGlobals.swift; sourceTree = "<group>"; };
+		DA9F22352EDBFAEF00D77F11 /* Node.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Node.swift; sourceTree = "<group>"; };
 		DAA45DB52A84EC64009ABBCB /* MessageClientConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageClientConfig.swift; sourceTree = "<group>"; };
 		DAA45DB72A84ECF7009ABBCB /* MessageClientRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageClientRecord.swift; sourceTree = "<group>"; };
 		DAA61B532AB22EA500ACC3B5 /* ProjectFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectFile.swift; sourceTree = "<group>"; };
@@ -457,6 +459,7 @@
 				DA66852D2A8FFA32000913A1 /* Settings.swift */,
 				DA8CC2002AA3DDBE009C668B /* Progress.swift */,
 				DA8CC20B2AA91451009C668B /* Files.swift */,
+				DA9F22352EDBFAEF00D77F11 /* Node.swift */,
 			);
 			path = Util;
 			sourceTree = "<group>";
@@ -864,6 +867,7 @@
 				DA1AB3DF2A862D6B008DBB2D /* Hacks.swift in Sources */,
 				DA17E7F22A12B84300554B8A /* Persistence.swift in Sources */,
 				DA1AB3D72A862A90008DBB2D /* DisplayModels.swift in Sources */,
+				DA9F22362EDBFAEF00D77F11 /* Node.swift in Sources */,
 				DAC183412A8ECA4D002B496F /* IOSShim.swift in Sources */,
 				DA2A7EBB2A85357A009B454D /* Profiler.swift in Sources */,
 				DA5A3AA62A88CF9B000375A2 /* NetworkAdaptor.swift in Sources */,

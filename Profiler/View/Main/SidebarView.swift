@@ -30,7 +30,6 @@ struct SidebarView: View {
     @EnvironmentObject private var errorHandler: ErrorHandler
     @Environment(\.managedObjectContext) private var viewContext;
     @Binding var projectSelection: Project1?
-    @Binding var sectionSelection: ProfilerSection1?
     @Binding var deleteMode: Bool
 
     @FetchRequest(
@@ -109,7 +108,7 @@ struct SidebarView: View {
 }
 
 #Preview {
-    SidebarView(projectSelection: .constant(nil), sectionSelection: .constant(nil), deleteMode: .constant(false), deleteItem: {})
+    SidebarView(projectSelection: .constant(nil), deleteMode: .constant(false), deleteItem: {})
         .environment(\.managedObjectContext, Store.preview.container.viewContext)
         .environmentObject(ErrorHandler())
         .environmentObject(ProgressList())

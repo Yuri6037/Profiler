@@ -27,8 +27,9 @@ import SwiftUI
 struct ProjectDetails: View {
     @ObservedObject var project: Project1
 
-    @Binding var section: ProfilerSection1?
+    @Binding var nodeSelection: Node?
     @Binding var datasets: Set<ProfilerDataset1>
+    @State private var nodes: [Node]
 
     @State var showInfoSheet = false
 
@@ -36,15 +37,16 @@ struct ProjectDetails: View {
 
     @Environment(\.horizontalSizeClass) var sizeClass;
 
-    init(project: Project1, section: Binding<ProfilerSection1?>, datasets: Binding<Set<ProfilerDataset1>>) {
+    init(project: Project1, nodeSelection: Binding<Node?>, datasets: Binding<Set<ProfilerDataset1>>) {
         self.project = project
-        _section = section
         _datasets = datasets
+        _nodeSelection = nodeSelection
         let datasetReq: NSFetchRequest<ProfilerDataset1> = ProfilerDataset1.fetchRequest()
         datasetReq.sortDescriptors = [NSSortDescriptor(keyPath: \ProfilerDataset1.timestamp, ascending: true)]
         datasetReq.predicate = NSPredicate(format: "project=%@", project)
         datasetReq.fetchLimit = MAX_UI_ROWS
         _datasetList = FetchRequest(fetchRequest: datasetReq)
+        nodes = Node.fromProject(project)
     }
 
     var body: some View {
@@ -53,9 +55,9 @@ struct ProjectDetails: View {
                 if g.size.width > 500 && sizeClass == .regular {
                     HStack {
                         ProjectInfo(project: project)
-                        if let section {
+                        if let node = nodeSelection as? ProfilerNode {
                             Spacer()
-                            ProfilerSectionInfo(section: section)
+                            ProfilerSectionInfo(section: node.section)
                         }
                     }.padding(.horizontal).padding(.top)
                 } else {
@@ -68,9 +70,9 @@ struct ProjectDetails: View {
                             VStack {
                                 HStack {
                                     ProjectInfo(project: project)
-                                    if let section {
+                                    if let node = nodeSelection as? ProfilerNode {
                                         Spacer()
-                                        ProfilerSectionInfo(section: section)
+                                        ProfilerSectionInfo(section: node.section)
                                     }
                                 }.padding()
                                 Button(action: { showInfoSheet = false }) {
@@ -89,7 +91,7 @@ struct ProjectDetails: View {
                     }.padding()
                 }
                 Divider()
-                List(selection: $section) {
+                List(selection: $nodeSelection) {
                     NavigationLink(destination: { ProjectOverview(project: project) }) {
                         ToolButton(icon: "filemenu.and.cursorarrow", text: "Project Overview", value: 0)
                         Text("Project Overview")
@@ -98,10 +100,10 @@ struct ProjectDetails: View {
                         ToolButton(icon: "filemenu.and.selection", text: "Logs", value: 0)
                         Text("Logs")
                     }
-                    ForEach(project.wSections.sorted(by: { $1.wOrder > $0.wOrder })) { item in
+                    OutlineGroup(nodes, children: \.children) { item in
                         NavigationLink(value: item) {
-                            ToolButton(icon: "folder", text: item.wPath, value: 0)
-                            Text(item.wPath)
+                            ToolButton(icon: item.icon, text: item.name, value: 0)
+                            Text(item.name)
                         }
                     }
                 }
@@ -125,6 +127,6 @@ struct ProjectDetails: View {
 
 struct ProjectDetails_Previews: PreviewProvider {
     static var previews: some View {
-        ProjectDetails(project: Store.preview.newSample(), section: .constant(Store.preview.newSample()), datasets: .constant([]))
+        ProjectDetails(project: Store.preview.newSample(), nodeSelection: .constant(ProfilerNode(section: Store.preview.newSample())), datasets: .constant([]))
     }
 }

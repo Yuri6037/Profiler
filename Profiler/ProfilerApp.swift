@@ -33,7 +33,7 @@ struct ProfilerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView(projectSelection: $globals.exportManager.projectSelection)
+            ContentView(projectSelection: $globals.projectSelection)
                 .environmentObject(globals.adaptor)
                 .environmentObject(globals.errorHandler)
                 .environmentObject(globals.progressList)

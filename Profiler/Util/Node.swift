@@ -22,3 +22,59 @@
 // IN THE SOFTWARE.
 
 import Foundation
+
+class Node: Identifiable, Hashable, Equatable {
+    let id: UUID = UUID()
+
+    var name: String { "" }
+    var icon: String { "document.on.document" }
+
+    var children: [Node]? { nil }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
+
+    static func == (lhs: Node, rhs: Node) -> Bool {
+        lhs.id == rhs.id
+    }
+
+    static func fromProject(_ project: Project1) -> [Node] {
+        [PorfilerGroupNode(project: project), TracerGroupNode(project: project)]
+    }
+}
+
+class PorfilerGroupNode: Node {
+    override var name: String { "Profiler" }
+    override var children: [Node] { _children }
+    override var icon: String { "folder" }
+
+    private var _children: [Node] = []
+
+    init(project: Project1) {
+        _children = project.wSections.map({ v in ProfilerNode(section: v) })
+    }
+}
+
+class TracerGroupNode: Node {
+    override var name: String { "Tracer" }
+    override var children: [Node] { _children }
+    override var icon: String { "folder" }
+
+    private var _children: [Node] = []
+
+    init(project: Project1) {
+    }
+}
+
+class ProfilerNode: Node {
+    let section: ProfilerSection1
+
+    init(section: ProfilerSection1) {
+        self.section = section
+    }
+
+    override var name: String {
+        section.wPath
+    }
+}

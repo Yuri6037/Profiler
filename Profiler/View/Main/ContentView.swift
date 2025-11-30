@@ -32,7 +32,7 @@ struct ContentView: View {
     @Environment(\.persistentContainer) private var container;
 
     @Binding var projectSelection: Project1?
-    @State private var sectionSelection: ProfilerSection1?
+    @State private var nodeSelection: Node?
     @State private var datasetsSelection: Set<ProfilerDataset1> = []
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var deleteMode: Bool = false
@@ -41,16 +41,16 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView(
             columnVisibility: $columnVisibility,
-            sidebar: { SidebarView(projectSelection: $projectSelection, sectionSelection: $sectionSelection, deleteMode: $deleteMode, deleteItem: deleteItem) },
+            sidebar: { SidebarView(projectSelection: $projectSelection, deleteMode: $deleteMode, deleteItem: deleteItem) },
             content: {
                 if let project = projectSelection {
-                    ProjectDetails(project: project, section: $sectionSelection, datasets: $datasetsSelection)
+                    ProjectDetails(project: project, nodeSelection: $nodeSelection, datasets: $datasetsSelection)
                 } else {
                     Text("Select an item")
                 }
             },
             detail: {
-                DetailsView(projectSelection: $projectSelection, sectionSelection: $sectionSelection, datasetsSelection: $datasetsSelection)
+                DetailsView(projectSelection: $projectSelection, nodeSelection: $nodeSelection, datasetsSelection: $datasetsSelection)
             }
         )
         #if os(macOS)
@@ -75,7 +75,7 @@ struct ContentView: View {
     private func deleteItem() {
         if let selection = projectSelection {
             projectSelection = nil
-            sectionSelection = nil
+            nodeSelection = nil
             deleteMode = true
             withAnimation {
                 StoreUtils(container: container).deleteProject(selection) { error in

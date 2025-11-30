@@ -25,13 +25,13 @@ import SwiftUI
 
 struct DetailsView: View {
     @Binding var projectSelection: Project1?;
-    @Binding var sectionSelection: ProfilerSection1?;
+    @Binding var nodeSelection: Node?;
     @Binding var datasetsSelection: Set<ProfilerDataset1>
     @StateObject private var filters: NodeFilters = .init()
 
     var body: some View {
-        if let section = sectionSelection {
-            ProfilerDetails(section: section, datasets: $datasetsSelection)
+        if let node = nodeSelection as? ProfilerNode {
+            ProfilerDetails(section: node.section, datasets: $datasetsSelection)
                 .environmentObject(filters)
                 .toolbar {
                     Picker("Order", selection: $filters.order) {
@@ -61,5 +61,5 @@ struct DetailsView: View {
 }
 
 #Preview {
-    DetailsView(projectSelection: .constant(nil), sectionSelection: .constant(nil), datasetsSelection: .constant([]))
+    DetailsView(projectSelection: .constant(nil), nodeSelection: .constant(nil), datasetsSelection: .constant([]))
 }

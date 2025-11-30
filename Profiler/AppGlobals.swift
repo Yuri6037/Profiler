@@ -25,10 +25,11 @@ import Foundation
 import Combine
 
 class AppGlobals: ObservableObject {
+    @Published var projectSelection: Project1? = nil
     @Published var progress: Progress? = nil
     @Published var errorHandler: ErrorHandler = .init()
     @Published var progressList: ProgressList = .init()
-    
+
     lazy var store: Store = {
 #if DEBUG
         if ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" {
