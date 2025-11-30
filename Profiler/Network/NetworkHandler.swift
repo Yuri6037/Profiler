@@ -98,6 +98,10 @@ class NetworkHandler {
 
     func handleProfilerSectionRegister(adaptor: NetworkAdaptor, message: MsgProfilerSection) {
         tree.addNode(Span(name: message.name, id: message.header.id))
+        if !tree.relocateNode(message.header.id, newParent: message.header.parent) {
+            NSLog("Failed to apply parent information for node with id \(message.header.id)")
+        }
+        let path = tree.getPath(message.header.id)
         adaptor.execDb { ctx, p in
             let node = ProfilerSection1(context: ctx)
             node.project = p
@@ -111,7 +115,7 @@ class NetworkHandler {
             metadata.line = Int32(message.location.line)
             metadata.name = message.name
             node.metadata = metadata
-            node.path = message.name
+            node.path = path
             try ctx.save()
         }
     }

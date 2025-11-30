@@ -46,13 +46,27 @@ class Node: Identifiable, Hashable, Equatable {
 
 class PorfilerGroupNode: Node {
     override var name: String { "Profiler" }
-    override var children: [Node] { _children }
+    override var children: [Node]? { _children as NSArray as? [Node] }
     override var icon: String { "folder" }
 
-    private var _children: [Node] = []
+    private var _children: NSMutableArray = []
 
     init(project: Project1) {
-        _children = project.wSections.map({ v in ProfilerNode(section: v) })
+        for v in project.wSections {
+            let items = v.wPath.split("/")
+            var children: NSMutableArray? = _children
+            for i in 0..<items.count-1 {
+                if let node = children?.first(where: { ($0 as! Node).name == items[i] }) {
+                    let node = (node as! ProfilerNode)
+                    if node._children == nil {
+                        node._children = NSMutableArray()
+                    }
+                    children = node._children
+                }
+            }
+            assert(children != nil)
+            children?.add(ProfilerNode(section: v))
+        }
     }
 }
 
@@ -69,12 +83,16 @@ class TracerGroupNode: Node {
 
 class ProfilerNode: Node {
     let section: ProfilerSection1
+    override var children: [Node]? { _children as? [Node] }
+    override var icon: String { _children == nil ? "document.on.document" : "folder" }
+
+    var _children: NSMutableArray? = nil
 
     init(section: ProfilerSection1) {
         self.section = section
     }
 
     override var name: String {
-        section.wPath
+        section.wPath.split("/").last!
     }
 }
