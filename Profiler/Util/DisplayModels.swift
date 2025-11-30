@@ -123,38 +123,6 @@ struct DisplaySpanEvent: Identifiable {
     }
 }
 
-struct DisplayDataset: Identifiable {
-    let id: UUID
-    let name: String
-    let timestamp: String
-    let nodes: [DisplayNode]
-
-    init(fromModel model: ProfilerDataset1) {
-        id = UUID()
-        timestamp = model.wTimestamp.formatted()
-        name = model.wName
-        nodes = model.wNodes.map { DisplayNode(fromModel: $0) }
-    }
-}
-
-struct DisplayNode: Identifiable {
-    let id: UUID
-    let path: String
-    let average: String
-    let median: String
-    let min: String
-    let max: String
-
-    init(fromModel model: ProfilerNode1) {
-        id = UUID()
-        self.average = model.wAverageTime.formatted()
-        self.median = model.wMedianTime.formatted()
-        self.min = model.wMinTime.formatted()
-        self.max = model.wMaxTime.formatted()
-        self.path = model.wSection.wPath
-    }
-}
-
 extension EventLevel {
     var color: Color {
         switch self {
