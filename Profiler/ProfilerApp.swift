@@ -70,7 +70,7 @@ struct ProfilerApp: App {
             CommandGroup(replacing: .importExport) {
                 Divider()
                 Button("Export...") {
-                    globals.exportManager.exportJson();
+                    globals.exportManager.exportJson(globals.projectSelection);
                 }
                 Button("Export to CSV...") {}
                 Divider()
