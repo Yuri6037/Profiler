@@ -93,6 +93,15 @@ class ExportManager: ObservableObject {
     func exportJson(_ project: Project1? = nil) {
         if let proj = project {
             let name = proj.wName + "_" + proj.wTimestamp.toISO8601().replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: ":", with: "_").replacingOccurrences(of: "-", with: "_") + ".bp3dprof"
+            do {
+                let path = try FileUtils.getDataDirectory().appendingPathComponent(name)
+                if FileUtils.exists(url: path) {
+                    //The file already exists so return early...
+                    self.showDocumentDialog(type: UTType("com.github.bp3d.profiler.project")!, export: path)
+                    return
+                }
+            } catch {
+            }
             dialogText = "Exporting project " + proj.wAppName + " - " + proj.wName + "..."
             isRunning = true;
             StoreUtils(container: container).exportJson(proj, progressList: progressList, onFinish: {

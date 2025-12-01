@@ -53,6 +53,10 @@ struct FileUtils {
     static func delete(url: URL) throws {
         try FileManager.default.removeItem(at: url);
     }
+
+    static func exists(url: URL) -> Bool {
+        FileManager.default.fileExists(atPath: url.path)
+    }
 }
 
 extension URL {
