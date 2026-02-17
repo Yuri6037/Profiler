@@ -75,17 +75,17 @@ import AppKit
 
 struct DocumentPicker: NSViewRepresentable {
     private let callback: (URL) -> ()
-    private let export: URL?;
-    private let type: UTType;
+    @Binding private var export: URL?;
+    @Binding private var type: UTType;
     @Binding private var isPresented: Bool;
 
     typealias NSViewType = NSView
 
-    init(callback: @escaping (URL) -> (), isPresented: Binding<Bool>, type: UTType, export: URL? = nil) {
+    init(callback: @escaping (URL) -> (), isPresented: Binding<Bool>, type: Binding<UTType>, export: Binding<URL?>) {
         self.callback = callback
-        self.export = export;
+        _export = export;
         _isPresented = isPresented;
-        self.type = type;
+        _type = type;
     }
 
     func makeNSView(context _: Context) -> NSView {
@@ -135,30 +135,30 @@ struct DocumentPicker: NSViewRepresentable {
 
 struct Document: ViewModifier {
     private let callback: (URL) -> ()
-    private let export: URL?;
-    private let type: UTType;
+    @Binding private var export: URL?;
+    @Binding private var type: UTType;
     @Binding private var isPresented: Bool;
 
-    init(isPresented: Binding<Bool>, type: UTType, export: URL? = nil, callback: @escaping (URL) -> ()) {
+    init(isPresented: Binding<Bool>, type: Binding<UTType>, export: Binding<URL?>, callback: @escaping (URL) -> ()) {
         self.callback = callback
-        self.export = export;
+        _export = export;
         _isPresented = isPresented;
-        self.type = type;
+        _type = type;
     }
 
     func body(content: Content) -> some View {
         #if os(iOS)
             return content.sheet(isPresented: $isPresented) {
-                DocumentPicker(callback: callback, isPresented: $isPresented, type: type, export: export)
+                DocumentPicker(callback: callback, isPresented: $isPresented, type: $type, export: $export)
             }
         #elseif os(macOS)
-            return content.background(DocumentPicker(callback: callback, isPresented: $isPresented, type: type, export: export))
+            return content.background(DocumentPicker(callback: callback, isPresented: $isPresented, type: $type, export: $export))
         #endif
     }
 }
 
 public extension View {
-    func document(isPresented: Binding<Bool>, type: UTType, export: URL? = nil, callback: @escaping (URL) -> ()) -> some View {
+    func document(isPresented: Binding<Bool>, type: Binding<UTType>, export: Binding<URL?>, callback: @escaping (URL) -> ()) -> some View {
         modifier(Document(isPresented: isPresented, type: type, export: export, callback: callback))
     }
 }

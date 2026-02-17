@@ -1,0 +1,6 @@
+framework module BPXEdit {
+  umbrella header "BPXEdit.h"
+  export *
+
+  module * { export * }
+}

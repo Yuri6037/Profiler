@@ -57,11 +57,11 @@ struct ProfilerApp: App {
                         .presentationDetents([.fraction(0.5)])
                         .interactiveDismissDisabled()
                 }
-                .document(isPresented: $globals.exportManager.showExportDialog, type: globals.exportManager.fileType, export: globals.exportManager.url) { url in
+                .document(isPresented: $globals.exportManager.showExportDialog, type: $globals.exportManager.fileType, export: $globals.exportManager.url) { url in
                     // Record export system
                     globals.exportManager.saveExport(to: url)
                 }
-                .document(isPresented: $globals.exportManager.showImportDialog, type: globals.exportManager.fileType) { url in
+                .document(isPresented: $globals.exportManager.showImportDialog, type: $globals.exportManager.fileType, export: .constant(nil)) { url in
                     // Record import system
                     globals.exportManager.importJson(url: url);
                 }

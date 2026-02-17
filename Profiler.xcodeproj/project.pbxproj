@@ -55,6 +55,10 @@
 		DAA45DB82A84ECF7009ABBCB /* MessageClientRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA45DB72A84ECF7009ABBCB /* MessageClientRecord.swift */; };
 		DAA61B542AB22EA500ACC3B5 /* ProjectFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA61B532AB22EA500ACC3B5 /* ProjectFile.swift */; };
 		DAA7E7672AB0C3B500AF8F97 /* ExportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA7E7662AB0C3B500AF8F97 /* ExportManager.swift */; };
+		DAB78FEC2F29536C00F81B08 /* BPXEdit.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = DAB78FEB2F29536C00F81B08 /* BPXEdit.xcframework */; };
+		DAB78FED2F29536C00F81B08 /* BPXEdit.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DAB78FEB2F29536C00F81B08 /* BPXEdit.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		DABE09F32F2AA819005A897B /* BPXEditCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = DABE09F22F2AA819005A897B /* BPXEditCore.xcframework */; };
+		DABE09F42F2AA819005A897B /* BPXEditCore.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = DABE09F22F2AA819005A897B /* BPXEditCore.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		DAC183412A8ECA4D002B496F /* IOSShim.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC183402A8ECA4D002B496F /* IOSShim.swift */; };
 		DAC183432A8F9C13002B496F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC183422A8F9C13002B496F /* SettingsView.swift */; };
 		DAD3CBA22EC85E6700E5B4BD /* BP3DProto in Frameworks */ = {isa = PBXBuildFile; productRef = DAD3CBA12EC85E6700E5B4BD /* BP3DProto */; };
@@ -151,7 +155,9 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				DAB78FED2F29536C00F81B08 /* BPXEdit.xcframework in Embed Frameworks */,
 				DA17E83B2A12BACA00554B8A /* Protocol.framework in Embed Frameworks */,
+				DABE09F42F2AA819005A897B /* BPXEditCore.xcframework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -211,6 +217,8 @@
 		DAA45DB72A84ECF7009ABBCB /* MessageClientRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageClientRecord.swift; sourceTree = "<group>"; };
 		DAA61B532AB22EA500ACC3B5 /* ProjectFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectFile.swift; sourceTree = "<group>"; };
 		DAA7E7662AB0C3B500AF8F97 /* ExportManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportManager.swift; sourceTree = "<group>"; };
+		DAB78FEB2F29536C00F81B08 /* BPXEdit.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = BPXEdit.xcframework; sourceTree = "<group>"; };
+		DABE09F22F2AA819005A897B /* BPXEditCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = BPXEditCore.xcframework; sourceTree = "<group>"; };
 		DAC183402A8ECA4D002B496F /* IOSShim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSShim.swift; sourceTree = "<group>"; };
 		DAC183422A8F9C13002B496F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		DAD3CBA32EC8607F00E5B4BD /* client.json5 */ = {isa = PBXFileReference; lastKnownFileType = text; path = client.json5; sourceTree = "<group>"; };
@@ -275,7 +283,9 @@
 			files = (
 				DA17E83A2A12BACA00554B8A /* Protocol.framework in Frameworks */,
 				DAF3D3B92AFC3475004311BD /* Metal.framework in Frameworks */,
+				DAB78FEC2F29536C00F81B08 /* BPXEdit.xcframework in Frameworks */,
 				DA5A3AA32A87FF65000375A2 /* SwiftString in Frameworks */,
+				DABE09F32F2AA819005A897B /* BPXEditCore.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -618,6 +628,8 @@
 		DAF3D3B72AFC3475004311BD /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				DABE09F22F2AA819005A897B /* BPXEditCore.xcframework */,
+				DAB78FEB2F29536C00F81B08 /* BPXEdit.xcframework */,
 				DAF3D3B82AFC3475004311BD /* Metal.framework */,
 			);
 			name = Frameworks;
@@ -1123,6 +1135,10 @@
 				DEVELOPMENT_ASSET_PATHS = "\"Profiler/Preview Content\"";
 				DEVELOPMENT_TEAM = V7M7RK5R9T;
 				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Profiler/Info.plist;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
@@ -1166,6 +1182,10 @@
 				DEVELOPMENT_ASSET_PATHS = "\"Profiler/Preview Content\"";
 				DEVELOPMENT_TEAM = V7M7RK5R9T;
 				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Profiler/Info.plist;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;

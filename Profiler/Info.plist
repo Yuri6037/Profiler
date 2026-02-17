@@ -51,13 +51,11 @@
 			<dict>
 				<key>public.filename-extension</key>
 				<array>
-					<string>bp3dprof</string>
+					<string>bpx</string>
 				</array>
 			</dict>
 		</dict>
 	</array>
-	<key>UIFileSharingEnabled</key>
-	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>

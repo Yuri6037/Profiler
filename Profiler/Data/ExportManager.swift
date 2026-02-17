@@ -24,6 +24,7 @@
 import UniformTypeIdentifiers
 import Foundation
 import CoreData
+import BPXEdit
 
 class ExportManager: ObservableObject {
     private let container: NSPersistentContainer;
@@ -92,7 +93,7 @@ class ExportManager: ObservableObject {
 
     func exportJson(_ project: Project1? = nil) {
         if let proj = project {
-            let name = proj.wName + "_" + proj.wTimestamp.toISO8601().replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: ":", with: "_").replacingOccurrences(of: "-", with: "_") + ".bp3dprof"
+            let name = proj.wName + "_" + proj.wTimestamp.toISO8601().replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: ":", with: "_").replacingOccurrences(of: "-", with: "_") + ".bpx"
             do {
                 let path = try FileUtils.getDataDirectory().appendingPathComponent(name)
                 if FileUtils.exists(url: path) {
@@ -107,7 +108,16 @@ class ExportManager: ObservableObject {
             StoreUtils(container: container).exportJson(proj, progressList: progressList, onFinish: {
                 self.handleOnFinish($0, error: $1) { data in
                     let path = try FileUtils.getDataDirectory().appendingPathComponent(name)
-                    try data.write(to: path)
+                    var hdr = BPXMainHeader();
+                    hdr.type = 0x44; //Stupid broken swift language CChar not able to represent a c character!!
+                    withUnsafeMutablePointer(to: &hdr.type_ext, { ptr in
+                        let bound = ptr.withMemoryRebound(to: UInt8.self, capacity: 5) { $0 }
+                        "BP3DPROF".utf8.enumerated().forEach { (bound + $0.offset).pointee = $0.element }
+                    });
+                    let container = try BPXStream.init(fromFile: path.path, create: true).create(compressionThreshold: 0, memoryThreshold: 2000000, mainHeader: hdr);
+                    let section = container.createSection(withType: 1, options: [ .checkCRC32, .compressXZ ], compressionThreshold: 200000);
+                    try section.write(data);
+                    try container.save();
                     DispatchQueue.main.async {
                         self.showDocumentDialog(type: UTType("com.github.bp3d.profiler.project")!, export: path)
                     }
@@ -123,7 +133,38 @@ class ExportManager: ObservableObject {
             dialogText = "Importing project..."
             isRunning = true;
             do {
-                StoreUtils(container: container).importJson(try Data(contentsOf: url), progressList: progressList, onFinish: {
+                let c = try BPXStream.init(fromFile: url.path, create: false).open();
+                if c.mainHeader.type != 0x44 {
+                    errorHandler.pushError(AppError(description: "Invalid BPX type"))
+                    self.url = nil;
+                    self.isRunning = false;
+                    return;
+                }
+                let flag = withUnsafePointer(to: c.mainHeader.type_ext, { ptr in
+                    var flag = true;
+                    let bound = ptr.withMemoryRebound(to: UInt8.self, capacity: 5) { $0 }
+                    "BP3DPROF".utf8.enumerated().forEach {
+                        if (bound + $0.offset).pointee != $0.element {
+                            flag = false;
+                        }
+                    }
+                    return flag;
+                });
+                if !flag {
+                    errorHandler.pushError(AppError(description: "Invalid BPXD signature"))
+                    self.url = nil;
+                    self.isRunning = false;
+                    return;
+                }
+                if c.sections.count != 1 {
+                    errorHandler.pushError(AppError(description: "Invalid section count"))
+                    self.url = nil;
+                    self.isRunning = false;
+                    return;
+                }
+                let section = c.sections[0];
+                let data = try section.read(section.size);
+                StoreUtils(container: container).importJson(data, progressList: progressList, onFinish: {
                     self.handleOnFinish($0, error: $1) { flag in
                         DispatchQueue.main.async {
                             self.url = nil;
@@ -136,10 +177,12 @@ class ExportManager: ObservableObject {
                     }
                 })
             } catch {
+                self.url = nil;
+                self.isRunning = false;
                 errorHandler.pushError(AppError(fromError: error))
             }
         } else {
-            showDocumentDialog(type: .json)
+            showDocumentDialog(type: UTType("com.github.bp3d.profiler.project")!)
         }
     }
 }
