@@ -6,20 +6,11 @@
 	<dict>
 		<key>Resources/Info.plist</key>
 		<data>
-		89bZQQBWOaf94YEQZRNg+wTIoGs=
+		TBbaSPy/iMmSiPW2S14ArdcxVoU=
 		</data>
 	</dict>
 	<key>files2</key>
 	<dict>
-		<key>Frameworks/BPXEditCore.framework</key>
-		<dict>
-			<key>cdhash</key>
-			<data>
-			o/1odq4Kl2LCuVxvU+kVRsWzx3E=
-			</data>
-			<key>requirement</key>
-			<string>cdhash H"a3fd6876ae0a9762c2b95c6f53e91546c5b3c771"</string>
-		</dict>
 		<key>Headers/BPXContainer.h</key>
 		<dict>
 			<key>hash2</key>
@@ -94,7 +85,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			N6DoO5zO6x+P3tIXQmkuK5h3vZ3tHSk+CDP9/0RsJLU=
+			BzhMuj1yXlw7xFNiWKe14AfgFYUyKpLl/V9rucyCpx0=
 			</data>
 		</dict>
 	</dict>

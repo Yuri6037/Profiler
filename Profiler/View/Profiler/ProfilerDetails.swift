@@ -241,11 +241,11 @@ struct ProfilerDetails: View {
             }
         }
         .onAppear { loadData(section: section) }
-        .onChange(of: section) { loadData(section: $0) }
-        .onChange(of: datasets) { _ in loadData(section: section) }
-        .onChange(of: filters.distribution) { _ in loadData(section: section) }
-        .onChange(of: filters.order) { _ in loadData(section: section) }
-        .onChange(of: filters.text) { filters.updateTextFilter($0) { loadData(section: section) } }
+        .onChange(of: section) { loadData(section: section) }
+        .onChange(of: datasets) { loadData(section: section) }
+        .onChange(of: filters.distribution) { loadData(section: section) }
+        .onChange(of: filters.order) { loadData(section: section) }
+        .onChange(of: filters.text) { filters.updateTextFilter(filters.text) { loadData(section: section) } }
     }
 }
 

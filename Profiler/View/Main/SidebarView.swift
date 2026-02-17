@@ -86,8 +86,8 @@ struct SidebarView: View {
                 }
             }
         }
-        .onChange(of: adaptor.projectId) { pid in
-            if let pid {
+        .onChange(of: adaptor.projectId) {
+            if let pid = adaptor.projectId {
                 projectSelection = viewContext.object(with: pid) as? Project1
             }
         }

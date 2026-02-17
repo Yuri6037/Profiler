@@ -122,7 +122,7 @@ struct ProjectDetails: View {
                 }
             }
         }
-        .onChange(of: project) { project in
+        .onChange(of: project) {
             nodes = Node.fromProject(project)
         }
     }

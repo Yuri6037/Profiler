@@ -1,8 +1,0 @@
-framework module BPXEditCore {
-    umbrella header "BPXEditCore.h"
-
-    export *
-    module * {
-        export *
-    }
-}
