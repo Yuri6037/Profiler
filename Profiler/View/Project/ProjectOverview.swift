@@ -113,8 +113,6 @@ struct ProjectOverview: View {
                         }
                     }
                 }
-                Divider()
-                MemoryOverview(project: project)
                 if adaptor.isConnected && sizeClass == .compact {
                     Divider()
                     ConnectionStatus(width: g.size.width)

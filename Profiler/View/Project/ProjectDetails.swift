@@ -96,6 +96,10 @@ struct ProjectDetails: View {
                         ToolButton(icon: "filemenu.and.cursorarrow", text: "Project Overview", value: 0)
                         Text("Project Overview")
                     }
+                    NavigationLink(destination: { MemoryStats(project: project) }) {
+                        ToolButton(icon: "memorychip", text: "Memory Stats", value: 0)
+                        Text("Memory Stats")
+                    }
                     NavigationLink(destination: { LogDetails(project: project) }) {
                         ToolButton(icon: "filemenu.and.selection", text: "Logs", value: 0)
                         Text("Logs")

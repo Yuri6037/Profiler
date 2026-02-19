@@ -23,7 +23,7 @@
 
 import SwiftUI
 
-struct MemoryInfoView: View {
+struct MemoryStatsView: View {
     let title: String
     @ObservedObject var memoryInfo: MemoryInfo1
 
@@ -53,44 +53,71 @@ struct MemoryInfoView: View {
                 }
             }
         }
+        .padding()
     }
 }
 
-struct MemoryOverview: View {
+struct GlobalStatsView: View {
     @ObservedObject var project: Project1
 
     var body: some View {
-        HStack {
-            if let info = self.project.wStartMem {
-                MemoryInfoView(title: "Start memory", memoryInfo: info)
+        VStack {
+            Text("Global stats").bold()
+            HStack {
+                Text("Used memory").bold()
+                Text(self.project.wUsedMem.formatted())
             }
-            if let info = self.project.wEndMem {
-                MemoryInfoView(title: "End memory", memoryInfo: info)
+            HStack {
+                Text("Leaked memory").bold()
+                Text(self.project.wLeakedBytes.formatted())
             }
-            VStack {
-                Text("Global stats").bold()
-                HStack {
-                    Text("Used memory").bold()
-                    Text(self.project.wUsedMem.formatted())
-                }
-                HStack {
-                    Text("Leaked memory").bold()
-                    Text(self.project.wLeakedBytes.formatted())
-                }
-                HStack {
-                    Text("Allocations performed").bold()
-                    Text(self.project.wAllocs.formatted())
-                }
-                HStack {
-                    Text("Allocations leaked").bold()
-                    Text(self.project.wLeaked.formatted())
-                }
+            HStack {
+                Text("Allocations performed").bold()
+                Text(self.project.wAllocs.formatted())
+            }
+            HStack {
+                Text("Allocations leaked").bold()
+                Text(self.project.wLeaked.formatted())
             }
         }
         .padding()
     }
 }
 
+struct MemoryStats: View {
+    @ObservedObject var project: Project1
+
+    var body: some View {
+        GeometryReader { g in
+            if g.size.width < 600 {
+                VStack {
+                    if let info = self.project.wStartMem {
+                        MemoryStatsView(title: "Start memory", memoryInfo: info)
+                    }
+                    if let info = self.project.wEndMem {
+                        MemoryStatsView(title: "End memory", memoryInfo: info)
+                    }
+                    GlobalStatsView(project: project)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding()
+            } else {
+                HStack {
+                    if let info = self.project.wStartMem {
+                        MemoryStatsView(title: "Start memory", memoryInfo: info)
+                    }
+                    if let info = self.project.wEndMem {
+                        MemoryStatsView(title: "End memory", memoryInfo: info)
+                    }
+                    GlobalStatsView(project: project)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding()
+            }
+        }
+    }
+}
+
 #Preview {
-    MemoryOverview(project: Store.preview.newSample())
+    MemoryStats(project: Store.preview.newSample())
 }
