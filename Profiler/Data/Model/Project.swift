@@ -41,7 +41,7 @@ extension Project1 {
     var wCommandLine: String? { commandLine }
     var wTimestamp: Date { timestamp! }
     var wDatasets: [ProfilerDataset1] { (datasets?.array ?? []) as! [ProfilerDataset1] }
-    var wSections: [ProfilerSection1] { (sections?.array ?? []) as! [ProfilerSection1] }
+    var wSections: [ProfilerSection1] { ((sections?.array ?? []) as! [ProfilerSection1]).sorted(by: { $0.wOrder < $1.wOrder }) }
     var wVersion: String? { version }
     var wCpu: Cpu1? { cpu }
     var wTarget: Target1? { target }

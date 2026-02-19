@@ -51,6 +51,9 @@ struct StoreUtils {
         }
         for key in obj.entity.toOneRelationshipKeys {
             let val = obj.value(forKey: key) as? NSManagedObject
+            if String(describing: type(of: val)) == "Project1" {
+                continue
+            }
             if let val {
                 if let o = fillDictionary(val, &done, progressList) {
                     dic[key] = o
@@ -69,6 +72,9 @@ struct StoreUtils {
                     total: UInt(val.count)
                 ) : nil
                 for v in val {
+                    if String(describing: type(of: v)) == "Project1" {
+                        continue
+                    }
                     if let o = fillDictionary(v, &done, progressList) {
                         arr.append(o)
                     }
@@ -92,10 +98,11 @@ struct StoreUtils {
         return !obj.isEmpty;
     }
 
-    private func createObject(_ params: [String: Any], _ ctx: NSManagedObjectContext, _ progressList: ProgressList) -> NSManagedObject? {
+    private func createObject(_ params: [String: Any], _ ctx: NSManagedObjectContext, _ progressList: ProgressList, _ submittedRows: inout Int, _ lastObjectTypes: inout [String: NSManagedObject]) throws -> NSManagedObject? {
         guard let typename = params["__typename"] as? String else { return nil }
         guard let entity = NSEntityDescription.entity(forEntityName: typename, in: ctx) else { return nil }
         let obj = NSManagedObject(entity: entity, insertInto: ctx)
+        lastObjectTypes[typename] = obj
         for key in obj.entity.attributeKeys {
             if obj.entity.attributesByName[key]?.attributeType == .dateAttributeType {
                 guard let val = params[key] as? UInt64 else { continue }
@@ -106,8 +113,14 @@ struct StoreUtils {
             }
         }
         for key in obj.entity.toOneRelationshipKeys {
-            guard let pars = params[key] as? [String: Any] else { continue }
-            obj.setValue(createObject(pars, ctx, progressList), forKey: key)
+            if let pars = params[key] as? [String: Any] {
+                obj.setValue(try createObject(pars, ctx, progressList, &submittedRows, &lastObjectTypes), forKey: key)
+            } else {
+                if obj.entity.relationshipsByName[key]?.inverseRelationship?.isToMany ?? false {
+                    guard let obj2 = lastObjectTypes[obj.entity.relationshipsByName[key]?.destinationEntity?.name ?? ""] else { continue }
+                    obj.setValue(obj2, forKey: key)
+                }
+            }
         }
         for key in obj.entity.toManyRelationshipKeys {
             guard let arr = params[key] as? [[String: Any]] else { continue }
@@ -121,7 +134,7 @@ struct StoreUtils {
             if obj.entity.relationshipsByName[key]?.isOrdered ?? false {
                 let set = NSMutableOrderedSet()
                 for v in arr {
-                    let obj = createObject(v, ctx, progressList);
+                    let obj = try createObject(v, ctx, progressList, &submittedRows, &lastObjectTypes);
                     if let obj {
                         set.add(obj)
                     }
@@ -131,7 +144,7 @@ struct StoreUtils {
             } else {
                 let set = NSMutableSet()
                 for v in arr {
-                    let obj = createObject(v, ctx, progressList);
+                    let obj = try createObject(v, ctx, progressList, &submittedRows, &lastObjectTypes);
                     if let obj {
                         set.add(obj)
                     }
@@ -143,6 +156,11 @@ struct StoreUtils {
                 progressList.end(progress)
             }
         }
+        submittedRows += 1
+        if submittedRows % StoreUtils.rowsPerUpdate == 0 {
+            try ctx.save()
+        }
+        lastObjectTypes[typename] = nil
         return obj
     }
 
@@ -165,11 +183,13 @@ struct StoreUtils {
         container.performBackgroundTask { ctx in
             do {
                 if let obj = try JSONSerialization.jsonObject(with: json) as? [String: Any] {
-                    if try findProject(obj, ctx) {
+                    if try findProject(obj, ctx) { //FIXME: this appears to never figure out the project already exists
                         onFinish(false, nil);
                         return;
                     }
-                    _ = createObject(obj, ctx, progressList)
+                    var submittedRows = 0;
+                    var lastObjectTypes: [String: NSManagedObject] = [:];
+                    _ = try createObject(obj, ctx, progressList, &submittedRows, &lastObjectTypes)
                     try ctx.save()
                 }
                 onFinish(true, nil)

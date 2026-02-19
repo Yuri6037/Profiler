@@ -63,7 +63,9 @@ class ExportManager: ObservableObject {
         }
         if let data {
             do {
-                try callback(data);
+                if error == nil {
+                    try callback(data);
+                }
             } catch {
                 DispatchQueue.main.async {
                     self.errorHandler.pushError(AppError(fromError: error))
@@ -73,6 +75,7 @@ class ExportManager: ObservableObject {
         if let error {
             DispatchQueue.main.async {
                 self.errorHandler.pushError(AppError(fromNSError: error))
+                self.progressList.array.removeAll()
             }
         }
     }
@@ -109,6 +112,7 @@ class ExportManager: ObservableObject {
                 self.handleOnFinish($0, error: $1) { data in
                     let path = try FileUtils.getDataDirectory().appendingPathComponent(name)
                     var hdr = BPXMainHeader();
+                    hdr.version = 2;
                     hdr.type = 0x44; //Stupid broken swift language CChar not able to represent a c character!!
                     withUnsafeMutablePointer(to: &hdr.type_ext, { ptr in
                         let bound = ptr.withMemoryRebound(to: UInt8.self, capacity: 5) { $0 }

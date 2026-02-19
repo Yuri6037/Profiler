@@ -149,7 +149,7 @@ struct Document: ViewModifier {
     func body(content: Content) -> some View {
         #if os(iOS)
             return content.sheet(isPresented: $isPresented) {
-                DocumentPicker(callback: callback, isPresented: $isPresented, type: $type, export: $export)
+                DocumentPicker(callback: callback, isPresented: $isPresented, type: type, export: export)
             }
         #elseif os(macOS)
             return content.background(DocumentPicker(callback: callback, isPresented: $isPresented, type: $type, export: $export))

@@ -21,6 +21,7 @@
 // DEALINGS
 // IN THE SOFTWARE.
 
+import CoreData
 import SwiftUI
 
 struct LogDetails: View {
