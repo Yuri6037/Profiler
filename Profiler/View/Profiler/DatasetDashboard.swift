@@ -156,27 +156,25 @@ struct DatasetDashboard: View {
                                 Spacer()
                                 Text(item.wPath)
                             }
-                            VStack {
-                                HStack {
-                                    Text("Average Time").bold()
-                                    Spacer()
-                                    Text(item.wAverageTime.formatted())
-                                }
-                                HStack {
-                                    Text("Median Time").bold()
-                                    Spacer()
-                                    Text(item.wMedianTime.formatted())
-                                }
-                                HStack {
-                                    Text("Min Time").bold()
-                                    Spacer()
-                                    Text(item.wMinTime.formatted())
-                                }
-                                HStack {
-                                    Text("Max Time").bold()
-                                    Spacer()
-                                    Text(item.wMaxTime.formatted())
-                                }
+                            HStack {
+                                Text("Average Time").bold()
+                                Spacer()
+                                Text(item.wAverageTime.formatted())
+                            }
+                            HStack {
+                                Text("Median Time").bold()
+                                Spacer()
+                                Text(item.wMedianTime.formatted())
+                            }
+                            HStack {
+                                Text("Min Time").bold()
+                                Spacer()
+                                Text(item.wMinTime.formatted())
+                            }
+                            HStack {
+                                Text("Max Time").bold()
+                                Spacer()
+                                Text(item.wMaxTime.formatted())
                             }
                         }
                     }

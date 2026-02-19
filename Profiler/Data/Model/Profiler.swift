@@ -112,7 +112,7 @@ extension ProfilerNode1: SampleData {
 
 extension ProfilerDataset1 {
     var wDesc: String {
-        self.wName + " - " + self.wTimestamp.formatted()
+        self.wName + " - " + self.wTimestamp.formatted() + " (" + self.wDuration.formatted() + ")"
     }
     var wTimestamp: Date { timestamp! }
     var wRecordsCount: Int {
@@ -120,6 +120,15 @@ extension ProfilerDataset1 {
     }
     var wName: String { name ?? "Default" }
     var wNodes: [ProfilerNode1] { (nodes?.array ?? []) as! [ProfilerNode1] }
+    var wDuration: Duration {
+        var max = Duration(nanoseconds: 0);
+        for node in wNodes {
+            if node.wMaxTime.nanoseconds > max.nanoseconds {
+                max = node.wMaxTime
+            }
+        }
+        return max
+    }
 }
 
 extension ProfilerDataset1: SampleData {
