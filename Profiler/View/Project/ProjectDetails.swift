@@ -112,15 +112,15 @@ struct ProjectDetails: View {
                     }
                 }
                 GeometryReader { g in
-                    List {
+                    ScrollView {
                         ForEach(datasetList.sorted(by: { $1.wTimestamp > $0.wTimestamp })) { item in
                             DatasetDashboard(
                                 dataset: item,
                                 onChecked: { datasets.insert(item) },
                                 onUnchecked: { datasets.remove(item) },
                                 checked: datasets.contains(item),
-                                isLarge: g.size.height > 200
-                            ).tag(item)
+                                isLarge: sizeClass != .compact && g.size.height > 200
+                            )
                         }
                     }
                 }

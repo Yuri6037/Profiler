@@ -127,21 +127,35 @@ struct DatasetDashboard: View {
         } else {
             HStack {
                 Label(dataset.wDesc, systemImage: checked ? "checkmark.circle.fill" : "checkmark.circle")
+                .onTapGesture {
+                    if checked {
+                        onUnchecked()
+                    } else {
+                        onChecked()
+                    }
+                }
+                Button(action: { showRenameSheet = true }) {
+                    ToolButton(icon: "pencil", text: "Rename", value: 0)
+                }
+                .popover(isPresented: $showRenameSheet) {
+                    RenameDatasetView(dataset: dataset, showRenameSheet: $showRenameSheet)
+                        .presentationDetents([.fraction(0.4)])
+                }
+                .padding()
                 Button(action: { showInfoSheet = true }) {
                     ToolButton(icon: "viewfinder", text: "More", value: 0)
-                    Text("More")
                 }
                 .popover(isPresented: $showInfoSheet) {
-                    ForEach(dataset.wNodes) { item in
-                        if item.id != dataset.wNodes.first?.id {
-                            Divider()
-                        }
-                        HStack {
-                            Text("Path").bold()
-                            Spacer()
-                            Text(item.wPath)
-                        }
-                        HStack {
+                    ScrollView {
+                        ForEach(dataset.wNodes) { item in
+                            if item.id != dataset.wNodes.first?.id {
+                                Divider()
+                            }
+                            HStack {
+                                Text("Path").bold()
+                                Spacer()
+                                Text(item.wPath)
+                            }
                             VStack {
                                 HStack {
                                     Text("Average Time").bold()
@@ -153,8 +167,6 @@ struct DatasetDashboard: View {
                                     Spacer()
                                     Text(item.wMedianTime.formatted())
                                 }
-                            }
-                            VStack {
                                 HStack {
                                     Text("Min Time").bold()
                                     Spacer()
@@ -172,19 +184,7 @@ struct DatasetDashboard: View {
                     .presentationDetents([.fraction(0.4)])
                 }
             }
-            .sheet(isPresented: $showRenameSheet) {
-                RenameDatasetView(dataset: dataset, showRenameSheet: $showRenameSheet)
-            }
-            .onTapGesture(count: 2) {
-                showRenameSheet = true
-            }
-            .onTapGesture {
-                if checked {
-                    onUnchecked()
-                } else {
-                    onChecked()
-                }
-            }
+            .padding()
         }
     }
 }
