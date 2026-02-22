@@ -119,11 +119,12 @@ struct ProjectDetails: View {
                                 onChecked: { datasets.insert(item) },
                                 onUnchecked: { datasets.remove(item) },
                                 checked: datasets.contains(item),
-                                isLarge: sizeClass != .compact && g.size.height > 200
+                                isLarge: g.size.height > 200
                             )
                         }
                     }
                 }
+                .frame(maxHeight: g.size.height / 4.5)
             }
         }
         .onChange(of: project) {

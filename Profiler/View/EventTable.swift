@@ -39,10 +39,12 @@ struct EventVariableTable : View {
                 VStack {
                     HStack {
                         Text("Name").bold()
+                        Spacer()
                         Text(item.name)
                     }
                     HStack {
                         Text("Value").bold()
+                        Spacer()
                         Text(item.value)
                     }
                 }
@@ -59,10 +61,12 @@ struct EventMetadata: View {
             VStack(alignment: .leading) {
                 HStack {
                     Text("Target").bold()
+                    Spacer()
                     Text(metadata.target)
                 }
                 HStack {
                     Text("File").bold()
+                    Spacer()
                     Text(metadata.file ?? "Unknown")
                     if let line = metadata.line {
                         Text("(\(line.formatted()))")
@@ -70,6 +74,7 @@ struct EventMetadata: View {
                 }
                 HStack {
                     Text("Module Path").bold()
+                    Spacer()
                     Text(metadata.modulePath ?? "Unknown")
                 }
             }
@@ -79,54 +84,23 @@ struct EventMetadata: View {
     }
 }
 
-struct EventTable: View {
-    @Environment(\.horizontalSizeClass) var sizeClass;
+struct EventTableLarge: View {
     var events: [DisplaySpanEvent]
     @State var selection: UUID?
 
     var body: some View {
         VStack {
-            if sizeClass == .regular {
-                Table(events, selection: $selection) {
-                    TableColumn("Timestamp", value: \.timestamp)
-                        .width(130)
-                    TableColumn("Level") { v in
-                        HStack {
-                            Image(systemName: v.systemImage)
-                            Text(v.level)
-                        }.foregroundColor(v.color)
-                    }
-                    .width(70)
-                    TableColumn("Message", value: \.message)
+            Table(events, selection: $selection) {
+                TableColumn("Timestamp", value: \.timestamp)
+                    .width(130)
+                TableColumn("Level") { v in
+                    HStack {
+                        Image(systemName: v.systemImage)
+                        Text(v.level)
+                    }.foregroundColor(v.color)
                 }
-            } else {
-                List(events) { item in
-                    GroupBox(label: Label(item.metadata?.target ?? "", systemImage: item.systemImage).foregroundColor(item.color)) {
-                        HStack {
-                            Text("Level").bold()
-                            Spacer()
-                            Text(item.level).foregroundColor(item.color)
-                        }
-                        HStack {
-                            Text("Timestamp").bold()
-                            Spacer()
-                            Text(item.timestamp)
-                        }
-                        HStack {
-                            Text("Message").bold()
-                            Spacer()
-                            Text(item.message)
-                        }
-                    }.background(content: {
-                        if selection == item.id {
-                            return Color.accentColor
-                        }
-                        return Color.primary
-                    })
-                    .onTapGesture {
-                        selection = item.id
-                    }
-                }.listStyle(.plain)
+                .width(70)
+                TableColumn("Message", value: \.message)
             }
             if let selection {
                 HStack {
@@ -135,6 +109,63 @@ struct EventTable: View {
                     EventVariableTable(variables: events.first(where: { $0.id == selection })?.variables ?? [])
                 }
             }
+        }
+    }
+}
+
+struct EventTableSmall: View {
+    var events: [DisplaySpanEvent]
+    @State var selection: DisplaySpanEvent?
+
+    var body: some View {
+        List(events) { item in
+            GroupBox(label: HStack {
+                Label(item.metadata?.target ?? "", systemImage: item.systemImage)
+                    .foregroundColor(item.color)
+                Spacer()
+                Button(action: { selection = item }) {
+                    ToolButton(icon: "viewfinder", text: "More", value: 0)
+                }
+            }) {
+                HStack {
+                    Text("Level").bold()
+                    Spacer()
+                    Text(item.level).foregroundColor(item.color)
+                }
+                HStack {
+                    Text("Timestamp").bold()
+                    Spacer()
+                    Text(item.timestamp)
+                }
+                HStack {
+                    Text("Message").bold()
+                    Spacer()
+                    Text(item.message)
+                }
+            }
+        }
+        .listStyle(.plain)
+        .popover(item: $selection, content: { event in
+            VStack {
+                EventMetadata(metadata: event.metadata)
+                    .padding(EdgeInsets(top: 20, leading: 40, bottom: 20, trailing: 40))
+                EventVariableTable(variables: event.variables)
+                    .padding()
+            }
+            .presentationDetents([.fraction(0.4)])
+        })
+    }
+}
+
+struct EventTable: View {
+    @Environment(\.horizontalSizeClass) var sizeClass;
+    var events: [DisplaySpanEvent]
+
+    var body: some View {
+        if sizeClass == .regular {
+            EventTableLarge(events: events)
+        } else {
+            EventTableSmall(events: events)
         }
     }
 }

@@ -223,6 +223,7 @@ struct ProfilerDetails: View {
                         }
                         .popover(isPresented: $showTimeInfo) {
                             TimeInfoView(timeInfo: $timeInfo)
+                                .presentationDetents([.fraction(0.4)])
                         }
                         Spacer()
                     }
