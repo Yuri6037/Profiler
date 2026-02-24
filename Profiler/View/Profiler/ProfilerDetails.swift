@@ -61,6 +61,140 @@ struct TimeInfoView: View {
     }
 }
 
+struct ProfilerDetailsLargeView: View {
+    @EnvironmentObject var filters: NodeFilters
+    @Binding var points: [Double]?
+    @Binding var records: [DisplayProfilerRecord]?
+    @Binding var timeInfo: DisplayTimeInfo
+    @Binding var showTimeInfo: Bool
+    let computeTimeInfo: () -> Void
+
+    var body: some View {
+        VStack {
+            if let records {
+                ProfilerRecordTable(records: records)
+            } else {
+                ProgressView()
+            }
+            if let points {
+                if points.count > 0 {
+                    ScrollView(.horizontal) {
+                        LineChart(width: 2048, height: 256, points: points)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else {
+                ProgressView()
+            }
+        }
+        .toolbar {
+            Picker("Order", selection: $filters.order) {
+                // Swift is far too broken to see that the context is the Picker!!
+                ToolButton(icon: "square", text: "Keep items in the order of insertion", value: NodeFilters.Order.insertion)
+                ToolButton(icon: "arrow.up.square", text: "Sort from maximum time to minimum time", value: NodeFilters.Order.maximum)
+                ToolButton(icon: "arrow.down.square", text: "Sort from minimum time to maximum time", value: NodeFilters.Order.minimum)
+            }
+            .pickerStyle(SegmentedPickerStyle())
+            Picker("Distribution", selection: $filters.distribution) {
+                // Swift is far too broken to see that the context is the Picker!!
+                ToolButton(icon: "square.fill.on.square.fill", text: "Pick N items evenly distributed", value: NodeFilters.Distribution.even)
+                ToolButton(icon: "square.and.arrow.up.fill", text: "Pick the first N items", value: NodeFilters.Distribution.nFirst)
+                ToolButton(icon: "square.and.arrow.down.fill", text: "Pick the last N items", value: NodeFilters.Distribution.nLast)
+            }
+            .pickerStyle(SegmentedPickerStyle())
+            // Swift is far too broken to see that the context is the Picker!!
+            Button(action: { computeTimeInfo() }) {
+                ToolButton(icon: "viewfinder", text: "More", value: 0)
+            }
+            .popover(isPresented: $showTimeInfo) {
+                TimeInfoView(timeInfo: $timeInfo)
+                    .presentationDetents([.fraction(0.4)])
+            }
+        }
+        .searchable(text: $filters.text)
+    }
+}
+
+struct ProfilerDetailsSmallView: View {
+    @EnvironmentObject var filters: NodeFilters
+    @ObservedObject var section: ProfilerSection1
+    @Binding var points: [Double]?
+    @Binding var records: [DisplayProfilerRecord]?
+    @Binding var timeInfo: DisplayTimeInfo
+    @Binding var showTimeInfo: Bool
+    let computeTimeInfo: () -> Void
+
+    var body: some View {
+        TabView {
+            Tab("Table", systemImage: "tablecells") {
+                if let records {
+                    ProfilerRecordTable(records: records)
+                } else {
+                    ProgressView()
+                }
+            }
+            Tab("Graph", systemImage: "graph.2d") {
+                if let points {
+                    if points.count > 0 {
+                        ScrollView(.horizontal) {
+                            LineChart(width: 2048, height: 256, points: points)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                } else {
+                    ProgressView()
+                }
+            }
+            Tab("More", systemImage: "viewfinder") {
+                VStack {
+                    if showTimeInfo {
+                        ProfilerSectionInfo(section: section)
+                        VStack {
+                            Text("Time info").bold()
+                            TimeInfoView(timeInfo: $timeInfo)
+                        }.padding(50)
+                    } else {
+                        HStack {
+                            ProgressView()
+                            Text("Loading...")
+                        }
+                    }
+                }
+                .onAppear {
+                    computeTimeInfo()
+                }
+            }
+            Tab("Search", systemImage: "gear", role: .search) {
+                VStack {
+                    Text("Item filters")
+                    HStack {
+                        Text("Order")
+                        Picker("", selection: $filters.order) {
+                            // Swift is far too broken to see that the context is the Picker!!
+                            ToolButton(icon: "square", text: "Keep items in the order of insertion", value: NodeFilters.Order.insertion)
+                            ToolButton(icon: "arrow.up.square", text: "Sort from maximum time to minimum time", value: NodeFilters.Order.maximum)
+                            ToolButton(icon: "arrow.down.square", text: "Sort from minimum time to maximum time", value: NodeFilters.Order.minimum)
+                        }
+                        .pickerStyle(SegmentedPickerStyle())
+                    }
+                    HStack {
+                        Text("Distribution")
+                        Picker("", selection: $filters.distribution) {
+                            // Swift is far too broken to see that the context is the Picker!!
+                            ToolButton(icon: "square.fill.on.square.fill", text: "Pick N items evenly distributed", value: NodeFilters.Distribution.even)
+                            ToolButton(icon: "square.and.arrow.up.fill", text: "Pick the first N items", value: NodeFilters.Distribution.nFirst)
+                            ToolButton(icon: "square.and.arrow.down.fill", text: "Pick the last N items", value: NodeFilters.Distribution.nLast)
+                        }
+                        .pickerStyle(SegmentedPickerStyle())
+                    }
+                    Text("Variables filter")
+                    TextField("Variables...", text: $filters.text)
+                }.padding()
+            }
+        }
+    }
+}
+
 struct ProfilerDetails: View {
     @ObservedObject var section: ProfilerSection1
     @Binding var datasets: Set<ProfilerDataset1>
@@ -213,32 +347,11 @@ struct ProfilerDetails: View {
     }
 
     var body: some View {
-        VStack {
-            if let records {
-                ProfilerRecordTable(records: records)
-                    .toolbar {
-                        // Swift is far too broken to see that the context is the Picker!!
-                        Button(action: { computeInfo(section: section) }) {
-                            ToolButton(icon: "viewfinder", text: "More", value: 0)
-                        }
-                        .popover(isPresented: $showTimeInfo) {
-                            TimeInfoView(timeInfo: $timeInfo)
-                                .presentationDetents([.fraction(0.4)])
-                        }
-                        Spacer()
-                    }
+        GeometryReader { g in
+            if g.size.width > 600 {
+                ProfilerDetailsLargeView(points: $points, records: $records, timeInfo: $timeInfo, showTimeInfo: $showTimeInfo, computeTimeInfo: { computeInfo(section: section) })
             } else {
-                ProgressView()
-            }
-            if let points {
-                if points.count > 0 {
-                    ScrollView(.horizontal) {
-                        LineChart(width: 2048, height: 256, points: points)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-            } else {
-                ProgressView()
+                ProfilerDetailsSmallView(section: section, points: $points, records: $records, timeInfo: $timeInfo, showTimeInfo: $showTimeInfo, computeTimeInfo: { computeInfo(section: section) })
             }
         }
         .onAppear { loadData(section: section) }

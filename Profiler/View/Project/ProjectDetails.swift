@@ -119,7 +119,7 @@ struct ProjectDetails: View {
                                 onChecked: { datasets.insert(item) },
                                 onUnchecked: { datasets.remove(item) },
                                 checked: datasets.contains(item),
-                                isLarge: g.size.height > 200
+                                isLarge: g.size.width > 500
                             )
                         }
                     }
