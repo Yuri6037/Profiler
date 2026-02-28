@@ -52,6 +52,8 @@ extension ProfilerRecord1 {
     var wMessage: String? { message }
     var wTime: Duration { Duration(nanoseconds: UInt64(bitPattern: time)) }
     var wTimeU: UInt64 { UInt64(bitPattern: time) }
+    var wStart: UInt64 { UInt64(bitPattern: start) }
+    var wEnd: UInt64 { UInt64(bitPattern: end) }
 }
 
 extension ProfilerSection1 {

@@ -104,6 +104,10 @@ struct ProjectDetails: View {
                         ToolButton(icon: "filemenu.and.selection", text: "Logs", value: 0)
                         Text("Logs")
                     }
+                    NavigationLink(destination: { TimelineView(datasets: $datasets) }) {
+                        ToolButton(icon: "filemenu.and.selection", text: "Timeline", value: 0)
+                        Text("Timeline")
+                    }
                     OutlineGroup(nodes, children: \.children) { item in
                         NavigationLink(value: item) {
                             ToolButton(icon: item.icon, text: item.name, value: 0)
