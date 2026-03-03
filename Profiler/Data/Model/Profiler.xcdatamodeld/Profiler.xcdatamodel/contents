@@ -14,7 +14,7 @@
         <attribute name="message" optional="YES" attributeType="String" defaultValueString=""/>
         <attribute name="order" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="timestamp" attributeType="Date" usesScalarValueType="NO"/>
-        <relationship name="metadata" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Metadata1" inverseName="events" inverseEntity="Metadata1"/>
+        <relationship name="metadata" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Metadata1" inverseName="event" inverseEntity="Metadata1"/>
         <relationship name="project" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Project1" inverseName="events" inverseEntity="Project1"/>
         <relationship name="variables" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Variable1" inverseName="event" inverseEntity="Variable1"/>
     </entity>
@@ -32,7 +32,7 @@
         <attribute name="modulePath" optional="YES" attributeType="String"/>
         <attribute name="name" attributeType="String" defaultValueString=""/>
         <attribute name="target" attributeType="String" defaultValueString=""/>
-        <relationship name="events" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Event1" inverseName="metadata" inverseEntity="Event1"/>
+        <relationship name="event" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Event1" inverseName="metadata" inverseEntity="Event1"/>
         <relationship name="sections" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="ProfilerSection1" inverseName="metadata" inverseEntity="ProfilerSection1"/>
     </entity>
     <entity name="ProfilerDataset1" representedClassName="ProfilerDataset1" syncable="YES" codeGenerationType="class">

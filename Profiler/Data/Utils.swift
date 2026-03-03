@@ -23,6 +23,62 @@
 
 import Foundation
 import CoreData
+import BPXEdit
+
+struct ObjectTracker {
+    var objects: [NSManagedObject: UInt] = [:];
+    var curId: UInt = 0;
+
+    mutating func insert(_ obj: NSManagedObject) -> UInt {
+        let id = curId;
+        curId += 1;
+        objects[obj] = id;
+        return id;
+    }
+
+    func getId(_ obj: NSManagedObject) -> UInt? {
+        objects[obj]
+    }
+
+    func contains(_ obj: NSManagedObject) -> Bool {
+        getId(obj) != nil
+    }
+}
+
+struct ObjectLoader {
+    var objects: [UInt: NSManagedObject] = [:];
+
+    mutating func insert(_ obj: NSManagedObject, _ id: UInt) {
+        objects[id] = obj
+    }
+
+    func getObj(_ id: UInt) -> NSManagedObject? {
+        objects[id]
+    }
+}
+
+struct Container {
+    let inner: BPXContainer
+    var objects: [[String: Any]] = []
+
+    mutating func add(_ obj: [String: Any]) throws {
+        objects.append(obj)
+        if objects.count >= StoreUtils.rowsPerUpdate {
+            let section = inner.createSection(withType: 1, options: [ .checkCRC32, .compressXZ ], compressionThreshold: 200000)
+            let data = try JSONSerialization.data(withJSONObject: objects as Any)
+            try section.write(data)
+            objects.removeAll()
+        }
+    }
+
+    mutating func finish() throws {
+        let section = inner.createSection(withType: 1, options: [ .checkCRC32, .compressXZ ], compressionThreshold: 200000)
+        let data = try JSONSerialization.data(withJSONObject: objects as Any)
+        try section.write(data)
+        objects.removeAll()
+        try inner.save()
+    }
+}
 
 struct StoreUtils {
     // The number of rows to submit at once to the database.
@@ -34,13 +90,14 @@ struct StoreUtils {
         self.container = container
     }
 
-    private func fillDictionary(_ obj: NSManagedObject, _ done: inout Set<NSManagedObject>, _ progressList: ProgressList) -> [String: Any]? {
+    private func fillDictionary(_ c: inout Container, _ obj: NSManagedObject, _ done: inout ObjectTracker, _ progressList: ProgressList) throws {
         if done.contains(obj) {
-            return nil
+            return
         }
-        done.insert(obj)
+        let id = done.insert(obj)
         var dic: [String: Any] = [:]
         dic["__typename"] = String(describing: type(of: obj))
+        dic["__id"] = id
         for key in obj.entity.attributeKeys {
             let val = obj.value(forKey: key)
             if obj.entity.attributesByName[key]?.attributeType == .dateAttributeType {
@@ -51,21 +108,19 @@ struct StoreUtils {
         }
         for key in obj.entity.toOneRelationshipKeys {
             let val = obj.value(forKey: key) as? NSManagedObject
-            if String(describing: type(of: val)) == "Project1" {
-                continue
-            }
             if let val {
-                if let o = fillDictionary(val, &done, progressList) {
-                    dic[key] = o
+                try fillDictionary(&c, val, &done, progressList)
+                if let id = done.getId(val) {
+                    dic[key] = id
                 }
             }
         }
+        try c.add(dic)
         for key in obj.entity.toManyRelationshipKeys {
             var val = ((obj.value(forKey: key) as? NSSet)?.allObjects) as? [NSManagedObject]
             if val == nil {
                 val = ((obj.value(forKey: key) as! NSOrderedSet).array) as? [NSManagedObject]
             }
-            var arr: [[String: Any]] = []
             if let val {
                 let progress = val.count > 3 ? progressList.begin(
                     text: "Exporting linked objects...",
@@ -75,21 +130,20 @@ struct StoreUtils {
                     if String(describing: type(of: v)) == "Project1" {
                         continue
                     }
-                    if let o = fillDictionary(v, &done, progressList) {
-                        arr.append(o)
-                    }
+                    try fillDictionary(&c, v, &done, progressList);
                     progress?.advance(count: 1)
                 }
                 if let progress {
                     progressList.end(progress)
                 }
             }
-            dic[key] = arr
         }
-        return dic
     }
 
     private func findProject(_ params: [String: Any], _ ctx: NSManagedObjectContext) throws -> Bool {
+        if params["__typename"] as? String != "Project1" {
+            return false
+        }
         let date: Date? = params["timestamp"] as? UInt64 != nil ? Date(fromTimestamp: params["timestamp"] as! UInt64) : nil;
         let req = Project1.fetchRequest();
         req.fetchLimit = 1;
@@ -98,11 +152,11 @@ struct StoreUtils {
         return !obj.isEmpty;
     }
 
-    private func createObject(_ params: [String: Any], _ ctx: NSManagedObjectContext, _ progressList: ProgressList, _ submittedRows: inout Int, _ lastObjectTypes: inout [String: NSManagedObject]) throws -> NSManagedObject? {
-        guard let typename = params["__typename"] as? String else { return nil }
-        guard let entity = NSEntityDescription.entity(forEntityName: typename, in: ctx) else { return nil }
+    private func createObjectSimple(_ params: [String: Any], _ ctx: NSManagedObjectContext, _ loaded: inout ObjectLoader) throws {
+        guard let typename = params["__typename"] as? String else { return }
+        guard let entity = NSEntityDescription.entity(forEntityName: typename, in: ctx) else { return }
         let obj = NSManagedObject(entity: entity, insertInto: ctx)
-        lastObjectTypes[typename] = obj
+        loaded.insert(obj, params["__id"] as! UInt);
         for key in obj.entity.attributeKeys {
             if obj.entity.attributesByName[key]?.attributeType == .dateAttributeType {
                 guard let val = params[key] as? UInt64 else { continue }
@@ -113,88 +167,60 @@ struct StoreUtils {
             }
         }
         for key in obj.entity.toOneRelationshipKeys {
-            if let pars = params[key] as? [String: Any] {
-                obj.setValue(try createObject(pars, ctx, progressList, &submittedRows, &lastObjectTypes), forKey: key)
-            } else {
-                if obj.entity.relationshipsByName[key]?.inverseRelationship?.isToMany ?? false {
-                    guard let obj2 = lastObjectTypes[obj.entity.relationshipsByName[key]?.destinationEntity?.name ?? ""] else { continue }
-                    obj.setValue(obj2, forKey: key)
-                }
-            }
-        }
-        for key in obj.entity.toManyRelationshipKeys {
-            guard let arr = params[key] as? [[String: Any]] else { continue }
-            if arr.count <= 0 {
-                continue
-            }
-            let progress = arr.count > 3 ? progressList.begin(
-                text: "Creating linked objects...",
-                total: UInt(arr.count)
-            ) : nil
-            if obj.entity.relationshipsByName[key]?.isOrdered ?? false {
-                let set = NSMutableOrderedSet()
-                for v in arr {
-                    let obj = try createObject(v, ctx, progressList, &submittedRows, &lastObjectTypes);
-                    if let obj {
-                        set.add(obj)
-                    }
-                    progress?.advance(count: 1)
-                }
-                obj.setValue(set, forKey: key)
-            } else {
-                let set = NSMutableSet()
-                for v in arr {
-                    let obj = try createObject(v, ctx, progressList, &submittedRows, &lastObjectTypes);
-                    if let obj {
-                        set.add(obj)
-                    }
-                    progress?.advance(count: 1)
-                }
-                obj.setValue(set, forKey: key)
-            }
-            if let progress {
-                progressList.end(progress)
-            }
-        }
-        submittedRows += 1
-        if submittedRows % StoreUtils.rowsPerUpdate == 0 {
-            try ctx.save()
-        }
-        lastObjectTypes[typename] = nil
-        return obj
-    }
-
-    func exportJson(_ proj: Project1, progressList: ProgressList, onFinish: @escaping (Data?, NSError?) -> Void) {
-        let projId = proj.objectID
-        container.performBackgroundTask { ctx in
-            let proj = ctx.object(with: projId)
-            var set: Set<NSManagedObject> = Set()
-            let dic = fillDictionary(proj, &set, progressList)
-            do {
-                let data = try JSONSerialization.data(withJSONObject: dic as Any)
-                onFinish(data, nil)
-            } catch {
-                onFinish(nil, error as NSError)
+            if let id = params[key] as? UInt {
+                guard let obj2 = loaded.getObj(id) else { continue };
+                obj.setValue(obj2, forKey: key)
             }
         }
     }
 
-    func importJson(_ json: Data, progressList: ProgressList, onFinish: @escaping (Bool, NSError?) -> Void) {
+    private func createObjects(_ ctx: NSManagedObjectContext,_ list: [[String: Any]], _ progressList: ProgressList, _ loaded: inout ObjectLoader) throws -> Bool {
+        let progress = progressList.begin(text: "Creating objects...", total: UInt(list.count));
+        for obj in list {
+            if try findProject(obj, ctx) {
+                return false
+            }
+            try createObjectSimple(obj, ctx, &loaded);
+            progress.advance(count: 1)
+        }
+        progressList.end(progress)
+        return true
+    }
+
+    func import1(_ c: BPXContainer, progressList: ProgressList, onFinish: @escaping (Bool, NSError?) -> Void) {
         container.performBackgroundTask { ctx in
             do {
-                if let obj = try JSONSerialization.jsonObject(with: json) as? [String: Any] {
-                    if try findProject(obj, ctx) { //FIXME: this appears to never figure out the project already exists
-                        onFinish(false, nil);
-                        return;
+                var loaded = ObjectLoader();
+                for section in c.sections {
+                    let data = try section.read(section.size);
+                    if let list = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+                        let flag = try createObjects(ctx, list, progressList, &loaded)
+                        if !flag {
+                            onFinish(false, nil)
+                            return
+                        }
+                        try ctx.save()
                     }
-                    var submittedRows = 0;
-                    var lastObjectTypes: [String: NSManagedObject] = [:];
-                    _ = try createObject(obj, ctx, progressList, &submittedRows, &lastObjectTypes)
-                    try ctx.save()
                 }
                 onFinish(true, nil)
             } catch {
                 onFinish(false, error as NSError)
+            }
+        }
+    }
+
+    func export1(_ proj: Project1, container c: BPXContainer, progressList: ProgressList, onFinish: @escaping (NSError?) -> Void) {
+        let projId = proj.objectID
+        container.performBackgroundTask { ctx in
+            var ct = Container(inner: c)
+            let proj = ctx.object(with: projId)
+            var set = ObjectTracker()
+            do {
+                try fillDictionary(&ct, proj, &set, progressList)
+                try ct.finish()
+                onFinish(nil)
+            } catch {
+                onFinish(error as NSError)
             }
         }
     }

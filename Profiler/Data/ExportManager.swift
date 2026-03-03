@@ -104,29 +104,25 @@ class ExportManager: ObservableObject {
                     self.showDocumentDialog(type: UTType("com.github.bp3d.profiler.project")!, export: path)
                     return
                 }
+                var hdr = BPXMainHeader();
+                hdr.version = 2;
+                hdr.type = 0x44; //Stupid broken swift language CChar not able to represent a c character!!
+                withUnsafeMutablePointer(to: &hdr.type_ext, { ptr in
+                    let bound = ptr.withMemoryRebound(to: UInt8.self, capacity: 5) { $0 }
+                    "BP3DPROF".utf8.enumerated().forEach { (bound + $0.offset).pointee = $0.element }
+                });
+                let c = try BPXStream.init(fromFile: path.path, create: true).create(compressionThreshold: 0, memoryThreshold: 2000000, mainHeader: hdr);
+                dialogText = "Exporting project " + proj.wAppName + " - " + proj.wName + "..."
+                isRunning = true;
+                StoreUtils(container: container).export1(proj, container: c, progressList: progressList, onFinish: {
+                    self.handleOnFinish(0, error: $0) { _ in
+                        DispatchQueue.main.async {
+                            self.showDocumentDialog(type: UTType("com.github.bp3d.profiler.project")!, export: path)
+                        }
+                    }
+                })
             } catch {
             }
-            dialogText = "Exporting project " + proj.wAppName + " - " + proj.wName + "..."
-            isRunning = true;
-            StoreUtils(container: container).exportJson(proj, progressList: progressList, onFinish: {
-                self.handleOnFinish($0, error: $1) { data in
-                    let path = try FileUtils.getDataDirectory().appendingPathComponent(name)
-                    var hdr = BPXMainHeader();
-                    hdr.version = 2;
-                    hdr.type = 0x44; //Stupid broken swift language CChar not able to represent a c character!!
-                    withUnsafeMutablePointer(to: &hdr.type_ext, { ptr in
-                        let bound = ptr.withMemoryRebound(to: UInt8.self, capacity: 5) { $0 }
-                        "BP3DPROF".utf8.enumerated().forEach { (bound + $0.offset).pointee = $0.element }
-                    });
-                    let container = try BPXStream.init(fromFile: path.path, create: true).create(compressionThreshold: 0, memoryThreshold: 2000000, mainHeader: hdr);
-                    let section = container.createSection(withType: 1, options: [ .checkCRC32, .compressXZ ], compressionThreshold: 200000);
-                    try section.write(data);
-                    try container.save();
-                    DispatchQueue.main.async {
-                        self.showDocumentDialog(type: UTType("com.github.bp3d.profiler.project")!, export: path)
-                    }
-                }
-            })
         } else {
             errorHandler.pushError(AppError(description: "Please select a project to export"))
         }
@@ -160,15 +156,7 @@ class ExportManager: ObservableObject {
                     self.isRunning = false;
                     return;
                 }
-                if c.sections.count != 1 {
-                    errorHandler.pushError(AppError(description: "Invalid section count"))
-                    self.url = nil;
-                    self.isRunning = false;
-                    return;
-                }
-                let section = c.sections[0];
-                let data = try section.read(section.size);
-                StoreUtils(container: container).importJson(data, progressList: progressList, onFinish: {
+                StoreUtils(container: container).import1(c, progressList: progressList, onFinish: {
                     self.handleOnFinish($0, error: $1) { flag in
                         DispatchQueue.main.async {
                             self.url = nil;
