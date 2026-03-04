@@ -24,18 +24,6 @@
 import Protocol
 import SwiftUI
 
-struct SingleProgressView: View {
-    @ObservedObject var progress: Progress
-
-    var body: some View {
-        VStack {
-            Text(progress.text)
-            ProgressView(value: progress.value)
-                .padding(.horizontal)
-        }
-    }
-}
-
 struct ConnectionStatus: View {
     @EnvironmentObject private var adaptor: NetworkAdaptor
     @EnvironmentObject private var progressList: ProgressList
@@ -46,9 +34,7 @@ struct ConnectionStatus: View {
     var body: some View {
         VStack {
             Text(adaptor.text)
-            ForEach(progressList.array) { item in
-                SingleProgressView(progress: item)
-            }
+            ProgressListView()
             if adaptor.isRecording {
                 Button("Stop") {
                     let msg = MsgClientRecord()

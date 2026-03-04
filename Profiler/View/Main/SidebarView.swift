@@ -78,9 +78,7 @@ struct SidebarView: View {
                             ConnectionStatus(width: g.size.width)
                                 .padding(.bottom, 5)
                         } else {
-                            ForEach(progressList.array) { item in
-                                SingleProgressView(progress: item)
-                            }
+                            ProgressListView()
                         }
                     }
                 }

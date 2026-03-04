@@ -26,6 +26,8 @@ import SwiftUI
 // TODO: Implement export to CSV
 // TODO: Implement timeline
 // TODO: Implement memory stats snapshot
+// TODO: Implement thread name for events and maybe for the tracer
+// TODO: add variance and std dev
 
 @main
 struct ProfilerApp: App {
@@ -49,9 +51,8 @@ struct ProfilerApp: App {
                         Text(globals.exportManager.dialogText)
                         ProgressView()
                         Divider()
-                        ForEach(globals.progressList.array) { item in
-                            SingleProgressView(progress: item)
-                        }
+                        ProgressListView()
+                            .environmentObject(globals.progressList)
                     }.padding()
                         .frame(minWidth: 256, minHeight: 150)
                         .presentationDetents([.fraction(0.5)])

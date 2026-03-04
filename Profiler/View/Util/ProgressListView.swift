@@ -23,12 +23,24 @@
 
 import SwiftUI
 
-struct ProgressListView: View {
+struct SingleProgressView: View {
+    @ObservedObject var progress: Progress
+
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        VStack {
+            Text(progress.text)
+            ProgressView(value: progress.value)
+                .padding(.horizontal)
+        }
     }
 }
 
-#Preview {
-    ProgressListView()
+struct ProgressListView: View {
+    @EnvironmentObject private var progressList: ProgressList
+
+    var body: some View {
+        ForEach(progressList.array) { item in
+            SingleProgressView(progress: item)
+        }
+    }
 }
