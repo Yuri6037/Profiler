@@ -191,6 +191,7 @@ struct StoreUtils {
         container.performBackgroundTask { ctx in
             do {
                 var loaded = ObjectLoader();
+                let progress = progressList.begin(text: "Loading batches...", total: UInt(c.sections.count))
                 for section in c.sections {
                     let data = try section.read(section.size);
                     if let list = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
@@ -201,7 +202,9 @@ struct StoreUtils {
                         }
                         try ctx.save()
                     }
+                    progress.advance(count: 1)
                 }
+                progressList.end(progress)
                 onFinish(true, nil)
             } catch {
                 onFinish(false, error as NSError)
