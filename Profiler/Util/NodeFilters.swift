@@ -24,7 +24,9 @@
 import CoreData
 import Foundation
 import SwiftString
+import SwiftUI
 
+@MainActor
 class NodeFilters: ObservableObject {
     enum Order {
         case insertion
@@ -38,9 +40,22 @@ class NodeFilters: ObservableObject {
         case nLast
     }
     
-    @Published var order: Order = .insertion
-    @Published var distribution: Distribution = .even
-    @Published var text: String = ""
+    @Published private var _order: Order = .insertion
+    @Published private var _distribution: Distribution = .even
+    @Published private var _text: String = ""
+
+    var order: Order {
+        get { self._order } set { Task { self._order = newValue } }
+    }
+
+    var distribution: Distribution {
+        get { self._distribution } set { Task { self._distribution = newValue } }
+    }
+
+    var text: String {
+        get { self._text } set { Task { self._text = newValue } }
+    }
+
     private var _lastUpdate: Date = .init()
     
     func updateTextFilter(_: String, action: @escaping () -> Void) {

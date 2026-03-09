@@ -24,11 +24,15 @@
 import Foundation
 import Combine
 
+@MainActor
 class AppGlobals: ObservableObject {
-    @Published var projectSelection: Project1? = nil
-    @Published var progress: Progress? = nil
-    @Published var errorHandler: ErrorHandler = .init()
-    @Published var progressList: ProgressList = .init()
+    @Published private var _projectSelection: Project1? = nil
+    var errorHandler: ErrorHandler = .init()
+    var progressList: ProgressList = .init()
+
+    var projectSelection: Project1? {
+        get { _projectSelection } set { Task { _projectSelection = newValue } }
+    }
 
     lazy var store: Store = {
 #if DEBUG
