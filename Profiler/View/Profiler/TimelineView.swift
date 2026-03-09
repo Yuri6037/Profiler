@@ -21,6 +21,7 @@
 // DEALINGS
 // IN THE SOFTWARE.
 
+import CoreData
 import SwiftUI
 
 struct TimelineView: View {
@@ -28,10 +29,10 @@ struct TimelineView: View {
     @Environment(\.persistentContainer) var container: NSPersistentContainer
     @EnvironmentObject var errorHandler: ErrorHandler
     @StateObject var filters: NodeFilters = .init()
-    @State private var points: [TimeChartElement] = []
+    @State private var points: TimeChartData = TimeChartData(data: [], maxEnd: 0)
 
-    private func loadPoints(section: ProfilerSection1) {
-        dbFunc(section: section, fetch: { section, ctx in
+    private func loadPoints1(_ ctx: NSManagedObjectContext, section: NSManagedObject, builder: inout TimeChartBuilder) {
+        let records = dbFunc1(ctx, section: section, fetch: { section, ctx in
             let dataset = ctx.object(with: datasets.first!.objectID);
             let records: NSFetchRequest<ProfilerRecord1> = ProfilerRecord1.fetchRequest()
             records.sortDescriptors = filters.getSortDescriptors()
@@ -40,40 +41,38 @@ struct TimelineView: View {
             records.fetchLimit = MAX_UI_ROWS
             records.predicate = filters.getPredicate(size: size, maxSize: MAX_UI_ROWS, section: section, datasets: [dataset])
             return records
-        }, handle: { records in
-            var points: [TimeChartElement] = []
-            for rec in records {
-                points.append(TimeChartElement(name: rec.node?.wPath ?? "Unknown", start: rec.wStart, end: rec.wEnd, slot: Int(rec.node?.wSection.wOrder ?? 0)))
-            }
-            DispatchQueue.main.async {
-                self.points.append(contentsOf: points)
-            }
-        })
+        });
+        for rec in records {
+            builder.add(TimeChartElement(name: rec.node?.wPath ?? "Unknown", start: rec.wStart, end: rec.wEnd, slot: Int(rec.node?.wSection.wOrder ?? 0)))
+        }
     }
 
-    private func dbFunc<T>(section: ProfilerSection1, fetch: @escaping (NSManagedObject, NSManagedObjectContext) throws -> NSFetchRequest<T>, handle: @escaping ([T]) -> Void) {
-        let nodeId = section.objectID
-        container.performBackgroundTask { ctx in
-            let node = ctx.object(with: nodeId)
-            do {
-                let req = try fetch(node, ctx)
-                let data = try ctx.fetch(req)
-                handle(data)
-            } catch {
-                DispatchQueue.main.async {
-                    errorHandler.pushError(AppError(fromNSError: error as NSError))
-                }
+    private func dbFunc1<T>(_ ctx: NSManagedObjectContext, section: NSManagedObject, fetch: @escaping (NSManagedObject, NSManagedObjectContext) throws -> NSFetchRequest<T>) -> [T] {
+        do {
+            let req = try fetch(section, ctx)
+            let data = try ctx.fetch(req)
+            return data
+        } catch {
+            DispatchQueue.main.async {
+                errorHandler.pushError(AppError(fromNSError: error as NSError))
             }
         }
+        return []
     }
 
     private func loadData() {
         if datasets.isEmpty {
             return
         }
-        points = []
-        for node in datasets.first!.wNodes {
-            self.loadPoints(section: node.wSection)
+        let sections = datasets.first!.wNodes.map { $0.wSection.objectID };
+        container.performBackgroundTask { ctx in
+            var builder = TimeChartBuilder();
+            for sectionId in sections {
+                self.loadPoints1(ctx, section: ctx.object(with: sectionId), builder: &builder);
+            }
+            DispatchQueue.main.async {
+                points = builder.finish()
+            }
         }
     }
 
@@ -106,11 +105,8 @@ struct TimelineView: View {
                 Text("Variables filter")
                 TextField("Variables...", text: $filters.text)
                 Divider()
-                if !points.isEmpty {
-                    ScrollView(.horizontal) {
-                        TimeChart(width: 2048, height: 256, barHeight: 20, data: points)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if !points.data.isEmpty {
+                    TimeChart(width: 2048, height: 256, barHeight: 20, data: points)
                 } else {
                     ProgressView()
                 }
