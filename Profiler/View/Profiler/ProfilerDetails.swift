@@ -56,6 +56,16 @@ struct TimeInfoView: View {
                 Spacer()
                 Text(timeInfo.medianTime)
             }
+            HStack {
+                Text("Variance").bold()
+                Spacer()
+                Text(timeInfo.variance)
+            }
+            HStack {
+                Text("Standard deviation").bold()
+                Spacer()
+                Text(timeInfo.stdDev)
+            }
         }
         .padding()
     }
@@ -205,7 +215,7 @@ struct ProfilerDetails: View {
     @Environment(\.horizontalSizeClass) var sizeClass;
     @State private var points: [Double]?
     @State private var records: [DisplayProfilerRecord]?
-    @State private var timeInfo: DisplayTimeInfo = DisplayTimeInfo(minTime: 0, maxTime: 0, averageTime: 0, medianTime: 0, count: 0)
+    @State private var timeInfo: DisplayTimeInfo = DisplayTimeInfo(minTime: 0, maxTime: 0, averageTime: 0, medianTime: 0, count: 0, variance: 0)
     @State private var showTimeInfo: Bool = false
 
     private func computeInfo(section: ProfilerSection1) {
@@ -232,9 +242,14 @@ struct ProfilerDetails: View {
                 averageTime += record.wTimeU
             }
             averageTime /= UInt64(records.count)
+            var variance: Int64 = 0;
+            for record in records {
+                variance += (Int64(record.wTimeU) - Int64(averageTime)) * (Int64(record.wTimeU) - Int64(averageTime))
+            }
+            let variance2 = UInt64(variance) / UInt64(records.count - 1)
             let minTime = records.first!.wTimeU
             let maxTime = records.last!.wTimeU
-            let timeInfo = DisplayTimeInfo(minTime: minTime, maxTime: maxTime, averageTime: averageTime, medianTime: medianTime, count: records.count)
+            let timeInfo = DisplayTimeInfo(minTime: minTime, maxTime: maxTime, averageTime: averageTime, medianTime: medianTime, count: records.count, variance: variance2)
             DispatchQueue.main.async {
                 self.timeInfo = timeInfo
                 self.showTimeInfo = true

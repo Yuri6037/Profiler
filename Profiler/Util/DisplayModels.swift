@@ -45,13 +45,17 @@ struct DisplayTimeInfo: Equatable, Hashable {
     let averageTime: String
     let medianTime: String
     let count: String
+    let variance: String
+    let stdDev: String
 
-    init(minTime: UInt64, maxTime: UInt64, averageTime: UInt64, medianTime: UInt64, count: Int) {
+    init(minTime: UInt64, maxTime: UInt64, averageTime: UInt64, medianTime: UInt64, count: Int, variance: UInt64) {
         self.minTime = Duration(nanoseconds: minTime).formatted()
         self.maxTime = Duration(nanoseconds: maxTime).formatted()
         self.averageTime = Duration(nanoseconds: averageTime).formatted()
         self.medianTime = Duration(nanoseconds: medianTime).formatted()
         self.count = count.formatted()
+        self.variance = Duration(nanoseconds: variance).formatted() + "^2"
+        self.stdDev = Duration(nanoseconds: UInt64(sqrt(Double(variance)))).formatted()
     }
 }
 
