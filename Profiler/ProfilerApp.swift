@@ -25,7 +25,6 @@ import SwiftUI
 
 // TODO: Implement export to CSV
 // TODO: Implement memory stats snapshot
-// TODO: Implement thread name for events and maybe for the tracer
 
 @main
 struct ProfilerApp: App {
