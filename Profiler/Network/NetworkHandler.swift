@@ -72,15 +72,8 @@ class NetworkHandler {
             mem.deallocBytes = Int64(bitPattern: message.deallocBytes)
             mem.allocCount = Int64(bitPattern: message.allocCount)
             mem.deallocCount = Int64(bitPattern: message.deallocCount)
+            mem.project = p;
             NSLog("Received new memory info (new alloc count: %ld)", message.allocCount)
-            if p?.startMem == nil {
-                mem.projectStart = p
-                p?.startMem = mem
-            }
-            else if p?.endMem == nil {
-                mem.projectEnd = p
-                p?.endMem = mem
-            }
             try ctx.save()
         }
     }

@@ -45,8 +45,9 @@ extension Project1 {
     var wVersion: String? { version }
     var wCpu: Cpu1? { cpu }
     var wTarget: Target1? { target }
-    var wStartMem: MemoryInfo1? { startMem }
-    var wEndMem: MemoryInfo1? { endMem }
+    var wMemSnaps: [MemoryInfo1] { (memSnaps?.allObjects ?? []) as! [MemoryInfo1] }
+    var wStartMem: MemoryInfo1? { wMemSnaps.first }
+    var wEndMem: MemoryInfo1? { wMemSnaps.last }
     var wUsedMem: UInt64 { (wEndMem?.wAllocBytes ?? UInt64.max) - (wStartMem?.wAllocBytes ?? 0) }
     var wAllocs: UInt64 { (wEndMem?.wAllocCount ?? UInt64.max) - (wStartMem?.wAllocCount ?? 0) }
     var wDeallocs: UInt64 { (wEndMem?.wDeallocCount ?? UInt64.max) - (wStartMem?.wDeallocCount ?? 0) }
